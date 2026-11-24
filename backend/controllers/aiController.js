@@ -578,6 +578,11 @@ export const analyzeFood = async (req, res) => {
                     },
                 ],
                 model: "qwen/qwen3.8-27b",
+                // Nhiệt độ mặc định khá cao khiến cùng một ảnh gọi nhiều lần có thể ra
+                // kết quả nhận diện khác nhau (ví dụ có lần nhận ra phô mai burrata, có
+                // lần lại đoán nhầm thành kem/sinh tố). Hạ thấp để model bớt "sáng tạo",
+                // nhận diện ổn định hơn giữa các lần gọi với cùng một ảnh đầu vào.
+                temperature: 0.2,
                 response_format: { type: "json_object" }
             });
 
@@ -628,6 +633,7 @@ export const analyzeFood = async (req, res) => {
             const completion = await groq.chat.completions.create({
                 messages: [{ role: "user", content: prompt }],
                 model: "openai/gpt-oss-120b",
+                temperature: 0.2,
                 response_format: { type: "json_object" }
             });
             nutritionData = JSON.parse(extractJsonContent(completion.choices[0].message.content));
