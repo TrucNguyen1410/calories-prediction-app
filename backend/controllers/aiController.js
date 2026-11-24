@@ -551,11 +551,15 @@ export const analyzeFood = async (req, res) => {
                 "sugar": số g đường (number),
                 "sodium": số mg natri/muối (number),
                 "macros": "Carb: [số g carbs]g • Protein: [số g protein]g • Fat: [số g fat]g",
+                "ingredients": [
+                    { "name": "tên thành phần/nguyên liệu nhìn thấy trong ảnh, bằng tiếng Việt", "calories": số calo riêng của thành phần này (number) }
+                ],
                 "isReasonable": true hoặc false (boolean),
                 "warningMessage": "chuỗi cảnh báo thông minh hoặc rỗng",
                 "message": "Phân tích dinh dưỡng món ăn"
             }
             BẮT BUỘC: Trường "servingSize" phải ghi rõ định lượng cụ thể (số lượng + đơn vị + gram nếu có) tương ứng chính xác với số calo đã tính. Ước tính "fiber", "sugar", "sodium" hợp lý dựa trên thành phần món ăn, không được bỏ trống hay để giá trị 0 nếu món ăn thực tế có chứa các chất này.
+            BẮT BUỘC: Trường "ingredients" phải liệt kê TỪNG thành phần/nguyên liệu riêng biệt thực sự nhìn thấy trong ảnh (ví dụ: cơm, thịt gà nướng, rau trộn, nước chấm...), mỗi thành phần kèm số calo ước tính riêng của nó; tổng calo của tất cả thành phần phải khớp (hoặc rất gần) với "estimatedCalories". Nếu món ăn chỉ có một thành phần duy nhất (ví dụ một gói snack), mảng "ingredients" chỉ cần một phần tử.
             Chỉ trả về đối tượng JSON, không giải thích gì thêm.`;
 
             const completion = await groq.chat.completions.create({
@@ -610,11 +614,15 @@ export const analyzeFood = async (req, res) => {
                 "sugar": số g đường (number),
                 "sodium": số mg natri/muối (number),
                 "macros": "Carb: [số g carbs]g • Protein: [số g protein]g • Fat: [số g fat]g",
+                "ingredients": [
+                    { "name": "tên thành phần/món con được nhắc tới trong mô tả, bằng tiếng Việt", "calories": số calo riêng của thành phần này (number) }
+                ],
                 "isReasonable": true hoặc false (boolean),
                 "warningMessage": "chuỗi cảnh báo thông minh hoặc rỗng",
                 "message": "Phân tích dinh dưỡng món ăn"
             }
             BẮT BUỘC: Trường "servingSize" phải ghi rõ định lượng cụ thể (số lượng + đơn vị + gram nếu có) tương ứng chính xác với số calo đã tính. Ước tính "fiber", "sugar", "sodium" hợp lý dựa trên thành phần món ăn, không được bỏ trống hay để giá trị 0 nếu món ăn thực tế có chứa các chất này.
+            BẮT BUỘC: Nếu mô tả có nhiều món/thành phần riêng biệt (ví dụ "cơm gà nướng và rau trộn"), trường "ingredients" phải tách từng thành phần kèm calo riêng, tổng calo các thành phần phải khớp (hoặc rất gần) với "estimatedCalories". Nếu chỉ có một món duy nhất, mảng "ingredients" chỉ cần một phần tử.
             Chỉ trả về đối tượng JSON, không giải thích gì thêm.`;
 
             const completion = await groq.chat.completions.create({

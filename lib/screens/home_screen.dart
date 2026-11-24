@@ -1678,6 +1678,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Expanded(child: _buildMacroPill('${data['fat']}g', 'Fat', AppTheme.macroFat, LucideIcons.droplet)),
                   ],
                 ),
+                if (data['ingredients'] is List && (data['ingredients'] as List).isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    'Chi tiết từng thành phần',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF949BA4) : Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 8),
+                  ...List.generate((data['ingredients'] as List).length, (i) {
+                    final item = (data['ingredients'] as List)[i];
+                    if (item is! Map) return const SizedBox.shrink();
+                    return _buildIngredientRow(
+                      name: item['name']?.toString() ?? '',
+                      calories: num.tryParse(item['calories']?.toString() ?? '')?.round() ?? 0,
+                      color: _ingredientDotColors[i % _ingredientDotColors.length],
+                    );
+                  }),
+                ],
                 if (!isReasonable && warningMessage.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Container(
@@ -1829,6 +1846,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           Text(label, style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.w500)),
           Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
+        ],
+      ),
+    );
+  }
+
+  static const List<Color> _ingredientDotColors = [
+    AppTheme.macroProtein,
+    AppTheme.macroCarbs,
+    AppTheme.macroFat,
+    AppTheme.primary,
+    Color(0xFF4FC3F7),
+    Color(0xFFEF5350),
+  ];
+
+  Widget _buildIngredientRow({required String name, required int calories, required Color color}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              name,
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
+            ),
+          ),
+          Text(
+            '$calories kcal',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF949BA4) : Colors.grey[600]),
+          ),
         ],
       ),
     );
