@@ -7,6 +7,7 @@ import '../providers/health_provider.dart';
 import '../services/api_service.dart';
 import '../utils/meal_time.dart';
 import '../widgets/app_toast.dart';
+import '../l10n/app_localizations.dart';
 
 class MenuScreen extends ConsumerStatefulWidget {
   const MenuScreen({Key? key}) : super(key: key);
@@ -74,6 +75,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final healthState = ref.watch(healthProvider);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -100,12 +102,12 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   height: 52,
                   child: PurpleGradientButton(
                     onPressed: () => _showAIChatbotDialog(healthState),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(LucideIcons.sparkles, color: Colors.white, size: 18),
-                        SizedBox(width: 8),
-                        Text('Tạo thực đơn 7 ngày bằng AI', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                        const Icon(LucideIcons.sparkles, color: Colors.white, size: 18),
+                        const SizedBox(width: 8),
+                        Text(l.menuGenerate7DayWithAI, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                       ],
                     ),
                   ),
@@ -128,6 +130,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   }
 
   Widget _buildAISuggestionBanner(HealthState healthState) {
+    final l = AppLocalizations.of(context);
     double bmi = 0.0;
     if (healthState.userData != null) {
       double h = (healthState.userData!['height'] ?? 0).toDouble();
@@ -137,11 +140,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       }
     }
 
-    String advice = 'Đang đề xuất dựa trên BMI hiện tại của bạn: ${bmi.toStringAsFixed(1)}';
+    String advice = l.menuBannerBmiAdvice(bmi.toStringAsFixed(1));
     if (healthState.currentPlan != null && healthState.currentPlan!['advice'] != null) {
        advice = healthState.currentPlan!['advice'];
     } else if (bmi == 0) {
-       advice = 'Hãy tạo thực đơn cá nhân bằng cách nhấn nút "Tạo thực đơn AI" bên dưới!';
+       advice = l.menuBannerNoPlanAdvice;
     }
 
     return Container(
@@ -179,9 +182,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Thực đơn Dinh dưỡng AI',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: -0.5),
+                Text(
+                  l.menuBannerTitle,
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: -0.5),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -197,6 +200,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   }
 
   Widget _buildSegmentedControl() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       height: 48,
@@ -216,7 +220,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Hôm nay',
+                  l.menuToday,
                   style: TextStyle(
                     color: _activeSegment == 0 ? Colors.white : (isDark ? const Color(0xFFB5BAC1) : Colors.black54),
                     fontWeight: FontWeight.bold,
@@ -236,7 +240,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Tuần này',
+                  l.menuThisWeek,
                   style: TextStyle(
                     color: _activeSegment == 1 ? Colors.white : (isDark ? const Color(0xFFB5BAC1) : Colors.black54),
                     fontWeight: FontWeight.bold,
@@ -252,6 +256,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   }
 
   Widget _buildDailyListSection(HealthState healthState) {
+    final l = AppLocalizations.of(context);
     final todaysMeals = _getTodaysMeals(healthState);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -263,9 +268,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             children: [
               const Icon(LucideIcons.utensilsCrossed, color: Colors.grey, size: 48),
               const SizedBox(height: 16),
-              const Text('Chưa có thực đơn cho hôm nay.', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+              Text(l.menuNoMealsToday, style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
-              const Text('Hãy nhấn Tạo Thực Đơn AI ở góc dưới nhé!', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              Text(l.menuNoMealsTodayHint, style: const TextStyle(color: Colors.grey, fontSize: 12)),
             ],
           ),
         ),
@@ -284,10 +289,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Kế hoạch Ăn uống', 
+              l.menuMealPlanTitle,
               style: TextStyle(
-                fontSize: 18, 
-                fontWeight: FontWeight.bold, 
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
                 color: isDark ? const Color(0xFFF2F3F5) : Colors.black87
               )
             ),
@@ -297,7 +302,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 return FadeTransition(opacity: animation, child: child);
               },
               child: Text(
-                'Tổng kế hoạch: ${planTotalCalories.toInt()} kcal',
+                l.menuPlanTotalKcal(planTotalCalories.toInt()),
                 key: ValueKey<int>(planTotalCalories.toInt()),
                 style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 13),
               ),
@@ -316,7 +321,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   )
                 : const Icon(LucideIcons.refreshCw, size: 15, color: AppTheme.primary),
             label: Text(
-              _isRegeneratingMeals ? 'AI đang tạo lại thực đơn...' : 'Tạo lại thực đơn cho các bữa còn lại',
+              _isRegeneratingMeals ? l.menuRegeneratingMeals : l.menuRegenerateRemaining,
               style: TextStyle(color: AppTheme.primary.withOpacity(_isRegeneratingMeals ? 0.6 : 1), fontWeight: FontWeight.bold, fontSize: 12.5),
             ),
             style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4)),
@@ -339,6 +344,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   // Chỉ tính là "đã ăn" các bữa hôm nay đã có trong nhật ký thật (Meal),
   // không dựa vào Thực đơn AI — vì đó chỉ là gợi ý, chưa chắc đã ăn.
   Future<void> _regenerateRemainingMeals(HealthState healthState) async {
+    final l = AppLocalizations.of(context);
     if (_isRegeneratingMeals) return;
     final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
     setState(() => _isRegeneratingMeals = true);
@@ -354,7 +360,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       if (remainingTypes.isEmpty) {
         AppToast.show(
           context,
-          message: 'Bạn đã ghi nhận đủ các bữa hôm nay, không còn bữa nào để tạo lại!',
+          message: l.menuAllMealsLogged,
           type: AppToastType.warning,
         );
         return;
@@ -365,7 +371,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
       AppToast.show(
         context,
-        message: 'AI đang tạo lại thực đơn cho: ${remainingTypes.join(", ")}...',
+        message: l.menuRegeneratingFor(remainingTypes.join(", ")),
         type: AppToastType.info,
       );
 
@@ -381,17 +387,18 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
       AppToast.show(
         context,
-        message: 'Đã tạo lại thực đơn cho các bữa còn lại!',
+        message: l.menuRegenerateSuccess,
         type: AppToastType.success,
       );
     } catch (e) {
-      AppToast.show(context, message: 'Lỗi tạo lại thực đơn: $e', type: AppToastType.error);
+      AppToast.show(context, message: l.menuRegenerateError(e.toString()), type: AppToastType.error);
     } finally {
       if (mounted) setState(() => _isRegeneratingMeals = false);
     }
   }
 
   Widget _buildWeeklyListSection(HealthState healthState) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (healthState.currentPlan == null) {
@@ -402,12 +409,12 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             children: [
               const Icon(LucideIcons.calendar, color: Colors.grey, size: 48),
               const SizedBox(height: 16),
-              const Text('Bạn chưa tạo thực đơn 7 ngày từ AI', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+              Text(l.menuNoWeeklyPlan, style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
               const SizedBox(height: 16),
               PurpleGradientButton(
                 onPressed: () => _showAIChatbotDialog(healthState),
                 width: 200,
-                child: const Text('Tạo Thực Đơn Ngay', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                child: Text(l.menuCreateMenuNow, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -421,10 +428,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Thực đơn 7 ngày AI', 
+          l.menuWeeklyPlanTitle,
           style: TextStyle(
-            fontSize: 18, 
-            fontWeight: FontWeight.bold, 
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
             color: isDark ? const Color(0xFFF2F3F5) : Colors.black87
           )
         ),
@@ -441,7 +448,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             // Lấy danh sách món ăn trong ngày này
             final List<dynamic> meals = plan['meals'] as List<dynamic>? ?? [];
             final double totalCal = (plan['totalCalories'] ?? plan['daily_calories'] ?? 0).toDouble();
-            final String desc = plan['daily_desc'] ?? 'Thực đơn dinh dưỡng';
+            final String desc = plan['daily_desc'] ?? l.menuNutritionMenu;
 
             return Container(
               margin: const EdgeInsets.only(bottom: 16),
@@ -519,8 +526,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                         timeStr = "03:00 PM";
                       }
 
-                      String macros = 'Carb: ${meal['carbs']}g • Protein: ${meal['protein']}g • Fat: ${meal['fat']}g';
-                      if (meal['carbs'] == null) macros = 'Thông tin dinh dưỡng đang cập nhật';
+                      String macros = meal['carbs'] == null
+                          ? l.menuMacrosUpdating
+                          : l.menuMacros(meal['carbs'], meal['protein'], meal['fat']);
 
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -535,7 +543,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        meal['type'] ?? 'Bữa ăn', 
+                                        meal['type'] ?? l.menuMealDefault,
                                         style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12)
                                       ),
                                       const SizedBox(width: 8),
@@ -547,7 +555,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    meal['name'] ?? 'Món ăn',
+                                    meal['name'] ?? l.menuDishDefault,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 13,
@@ -559,7 +567,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                   if (meal['servingSize'] != null && meal['servingSize'].toString().isNotEmpty) ...[
                                     const SizedBox(height: 2),
                                     Text(
-                                      '⚖️ Định lượng: ${meal['servingSize']}',
+                                      l.menuServingSize(meal['servingSize'].toString()),
                                       style: TextStyle(
                                         color: isDark ? const Color(0xFF949BA4) : Colors.grey[600],
                                         fontSize: 10,
@@ -618,11 +626,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                       context: context,
                                       builder: (context) => AlertDialog(
                                         backgroundColor: isDark ? const Color(0xFF1E1F22) : Colors.white,
-                                        title: const Text('Xóa món ăn'),
-                                        content: Text('Bạn có chắc chắn muốn xóa bữa ${meal['type']?.toLowerCase()} này của ${dayName.toLowerCase()}?'),
+                                        title: Text(l.menuDeleteDishTitle),
+                                        content: Text(l.menuDeleteDishConfirmDay(meal['type']?.toString().toLowerCase() ?? '', dayName.toLowerCase())),
                                         actions: [
-                                          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
-                                          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xóa', style: TextStyle(color: Colors.red))),
+                                          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.commonCancel)),
+                                          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l.commonDelete, style: const TextStyle(color: Colors.red))),
                                         ],
                                       ),
                                     );
@@ -672,6 +680,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   }
 
   Widget _buildMealCard(Map<String, dynamic> meal, HealthState healthState) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Color color = Colors.orangeAccent;
@@ -693,8 +702,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       timeStr = "03:00 PM";
     }
 
-    String macros = 'Carb: ${meal['carbs']}g • Protein: ${meal['protein']}g • Fat: ${meal['fat']}g';
-    if (meal['carbs'] == null) macros = 'Thông tin dinh dưỡng đang cập nhật';
+    String macros = meal['carbs'] == null
+        ? l.menuMacrosUpdating
+        : l.menuMacros(meal['carbs'], meal['protein'], meal['fat']);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -728,17 +738,17 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               children: [
                 Row(
                   children: [
-                    Text(meal['type'] ?? 'Bữa ăn', style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13)),
+                    Text(meal['type'] ?? l.menuMealDefault, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13)),
                     const SizedBox(width: 8),
                     Text(timeStr, style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey, fontSize: 10, fontWeight: FontWeight.w500)),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  meal['name'] ?? 'Món ăn',
+                  meal['name'] ?? l.menuDishDefault,
                   style: TextStyle(
-                    fontWeight: FontWeight.bold, 
-                    fontSize: 14, 
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
                     color: isDark ? const Color(0xFFF2F3F5) : Colors.black87
                   ),
                   maxLines: 1,
@@ -747,7 +757,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 if (meal['servingSize'] != null && meal['servingSize'].toString().isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    '⚖️ Định lượng: ${meal['servingSize']}',
+                    l.menuServingSize(meal['servingSize'].toString()),
                     style: TextStyle(
                       color: isDark ? const Color(0xFF949BA4) : Colors.grey[600],
                       fontSize: 11,
@@ -803,7 +813,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       if (name == 'Chưa chọn món' || name.isEmpty) {
                         AppToast.show(
                           context,
-                          message: 'Vui lòng tùy chỉnh chọn món trước khi thêm vào nhật ký!',
+                          message: l.menuSelectDishFirst,
                           type: AppToastType.warning,
                         );
                         return;
@@ -811,7 +821,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
                       AppToast.show(
                         context,
-                        message: 'Đang ghi nhận "$name" vào nhật ký ăn uống hôm nay...',
+                        message: l.menuLoggingMeal(name),
                         type: AppToastType.info,
                       );
 
@@ -840,13 +850,13 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
                         AppToast.show(
                           context,
-                          message: 'Đã ghi nhận bữa ${mealType.toLowerCase()}: $name vào nhật ký hôm nay!',
+                          message: l.menuLoggedMeal(mealType.toLowerCase(), name),
                           type: AppToastType.success,
                         );
                       } catch (err) {
                         AppToast.show(
                           context,
-                          message: 'Lỗi ghi nhận bữa ăn: $err',
+                          message: l.menuLogMealError(err.toString()),
                           type: AppToastType.error,
                         );
                       }
@@ -876,11 +886,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                         context: context,
                         builder: (context) => AlertDialog(
                           backgroundColor: isDark ? const Color(0xFF1E1F22) : Colors.white,
-                          title: const Text('Xóa món ăn'),
-                          content: Text('Bạn có chắc chắn muốn xóa bữa ${meal['type']?.toLowerCase()} này?'),
+                          title: Text(l.menuDeleteDishTitle),
+                          content: Text(l.menuDeleteDishConfirm(meal['type']?.toString().toLowerCase() ?? '')),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
-                            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xóa', style: TextStyle(color: Colors.red))),
+                            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.commonCancel)),
+                            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l.commonDelete, style: const TextStyle(color: Colors.red))),
                           ],
                         ),
                       );
@@ -924,6 +934,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     String? initialFoodName,
     String? dayName,
   }) {
+    final l = AppLocalizations.of(context);
     final foodController = TextEditingController(text: initialFoodName);
     bool isAnalyzing = false;
     bool isAnalyzed = false;
@@ -960,10 +971,10 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 const Icon(LucideIcons.squarePen, color: AppTheme.primary, size: 24),
                 const SizedBox(width: 10),
                 Text(
-                  'Tùy chỉnh bữa ăn', 
+                  l.menuCustomizeMealTitle,
                   style: TextStyle(
-                    fontSize: 16, 
-                    fontWeight: FontWeight.bold, 
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                     color: isDark ? const Color(0xFFF2F3F5) : Colors.black87
                   )
                 ),
@@ -974,7 +985,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Thay đổi món ăn cho bữa ${mealType.toLowerCase()}:',
+                  l.menuChangeMealFor(mealType.toLowerCase()),
                   style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF949BA4) : Colors.black54),
                 ),
                 const SizedBox(height: 12),
@@ -984,7 +995,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   keyboardType: TextInputType.multiline,
                   style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                   decoration: InputDecoration(
-                    hintText: 'Nhập tên món ăn...',
+                    hintText: l.menuEnterDishHint,
                     hintStyle: TextStyle(fontSize: 12, color: isDark ? Colors.grey[600] : Colors.grey[400]),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                     filled: true,
@@ -1018,7 +1029,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                         const CircularProgressIndicator(strokeWidth: 3, color: AppTheme.primary),
                         const SizedBox(height: 8),
                         Text(
-                          '🤖 AI đang phân tích dinh dưỡng...',
+                          l.menuAiAnalyzing,
                           style: TextStyle(
                             fontSize: 11,
                             color: isDark ? const Color(0xFF949BA4) : Colors.grey,
@@ -1074,7 +1085,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '✅ Phân tích hoàn tất: $detectedName',
+                                l.menuAnalysisComplete(detectedName),
                                 style: TextStyle(
                                   color: isDark ? Colors.greenAccent : Colors.green[900],
                                   fontSize: 12,
@@ -1086,7 +1097,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Khẩu phần thực tế:',
+                                    l.menuActualServing,
                                     style: TextStyle(
                                       color: isDark ? const Color(0xFFB5BAC1) : Colors.black54,
                                       fontSize: 11,
@@ -1099,11 +1110,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                     style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 11, fontWeight: FontWeight.bold),
                                     isDense: true,
                                     underline: Container(),
-                                    items: const [
-                                      DropdownMenuItem(value: 0.5, child: Text('x0.5 (Nửa)')),
-                                      DropdownMenuItem(value: 1.0, child: Text('x1.0 (Chuẩn)')),
-                                      DropdownMenuItem(value: 1.5, child: Text('x1.5 (Nhiều)')),
-                                      DropdownMenuItem(value: 2.0, child: Text('x2.0 (Gấp đôi)')),
+                                    items: [
+                                      DropdownMenuItem(value: 0.5, child: Text(l.menuPortionHalf)),
+                                      DropdownMenuItem(value: 1.0, child: Text(l.menuPortionStandard)),
+                                      DropdownMenuItem(value: 1.5, child: Text(l.menuPortionMore)),
+                                      DropdownMenuItem(value: 2.0, child: Text(l.menuPortionDouble)),
                                     ],
                                     onChanged: (val) {
                                       if (val != null) {
@@ -1118,7 +1129,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                               const SizedBox(height: 6),
                               if (servingSize.isNotEmpty) ...[
                                 Text(
-                                  'Định lượng gốc: $servingSize',
+                                  l.menuOriginalServing(servingSize),
                                   style: TextStyle(
                                     color: isDark ? const Color(0xFF949BA4) : Colors.grey[700],
                                     fontSize: 11,
@@ -1128,7 +1139,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                 const SizedBox(height: 4),
                               ],
                               Text(
-                                'Năng lượng: ${(estimatedCalories * multiplier).toInt()} kcal',
+                                l.menuEnergyKcal((estimatedCalories * multiplier).toInt()),
                                 style: TextStyle(
                                   color: isDark ? Colors.white : Colors.black87,
                                   fontSize: 12,
@@ -1136,7 +1147,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                 ),
                               ),
                               Text(
-                                'Carb: ${(carbs * multiplier).toStringAsFixed(1)}g • Protein: ${(protein * multiplier).toStringAsFixed(1)}g • Fat: ${(fat * multiplier).toStringAsFixed(1)}g',
+                                l.menuMacrosDecimal((carbs * multiplier).toStringAsFixed(1), (protein * multiplier).toStringAsFixed(1), (fat * multiplier).toStringAsFixed(1)),
                                 style: TextStyle(
                                   color: isDark ? const Color(0xFF949BA4) : Colors.black54,
                                   fontSize: 11,
@@ -1188,7 +1199,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                               setDialogState(() {
                                 isAnalyzing = false;
                                 validationErrorMessage = result['message'] ??
-                                    'Đây không phải là thức ăn hoặc đồ uống hợp lệ. Vui lòng nhập lại!';
+                                    l.menuNotValidFood;
                               });
                               return;
                             }
@@ -1219,17 +1230,17 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                           } else {
                             setDialogState(() {
                               isAnalyzing = false;
-                              validationErrorMessage = 'Không thể phân tích món ăn này. Vui lòng thử lại!';
+                              validationErrorMessage = l.menuCannotAnalyze;
                             });
                           }
                         } catch (e) {
                           setDialogState(() {
                             isAnalyzing = false;
-                            validationErrorMessage = 'Không thể phân tích món ăn này. Vui lòng thử lại!';
+                            validationErrorMessage = l.menuCannotAnalyze;
                           });
                         }
                       },
-                      child: const Text('Kiểm tra AI', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold)),
+                      child: Text(l.menuCheckWithAI, style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold)),
                     ),
                   if (isAnalyzed) ...[
                     const SizedBox(height: 12),
@@ -1239,7 +1250,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                         
                         AppToast.show(
                           context,
-                          message: 'Đang cập nhật thực đơn và đồng bộ dữ liệu...',
+                          message: l.menuUpdatingSyncing,
                           type: AppToastType.info,
                         );
 
@@ -1284,19 +1295,19 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
                           AppToast.show(
                             context,
-                            message: 'Đã đồng bộ và cập nhật bữa ${mealType.toLowerCase()} thành món "$detectedName"!',
+                            message: l.menuSyncedMealUpdated(mealType.toLowerCase(), detectedName),
                             type: AppToastType.success,
                           );
                         } catch (err) {
                           AppToast.show(
                             context,
-                            message: 'Lỗi đồng bộ thực đơn: $err',
+                            message: l.menuSyncError(err.toString()),
                             type: AppToastType.error,
                           );
                         }
                       },
                       child: Text(
-                        showWarning ? 'Xác nhận' : 'Lưu',
+                        showWarning ? l.commonConfirm : l.commonSave,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -1305,7 +1316,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(
-                      'Hủy',
+                      l.commonCancel,
                       style: TextStyle(
                         color: isDark ? const Color(0xFF949BA4) : Colors.grey,
                         fontWeight: FontWeight.bold,
@@ -1323,6 +1334,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
   // --- OVERLAY POPUP CHATBOT 'TẠO THỰC ĐƠN AI' (CONTEXT-AWARE DIALOG FLOW) ---
   void _showAIChatbotDialog(HealthState healthState) {
+    final l = AppLocalizations.of(context);
     double bmi = 0.0;
     if (healthState.userData != null) {
       double h = (healthState.userData!['height'] ?? 0).toDouble();
@@ -1371,7 +1383,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Trợ lý thiết lập Thực đơn AI',
+                      l.menuAiAssistantTitle,
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, letterSpacing: -0.3, color: textColor),
                     ),
                   ),
@@ -1391,23 +1403,23 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Phân tích hồ sơ của bạn', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: mutedColor)),
+                    Text(l.menuProfileAnalysis, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: mutedColor)),
                     const SizedBox(height: 10),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text('Chỉ số BMI hiện tại', style: TextStyle(fontSize: 13.5, color: textColor)),
-                      Text('$bmiText · Cân đối', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppTheme.primary)),
+                      Text(l.menuCurrentBmi, style: TextStyle(fontSize: 13.5, color: textColor)),
+                      Text(l.menuBmiBalanced(bmiText), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold, color: AppTheme.primary)),
                     ]),
                     const SizedBox(height: 8),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text('Mục tiêu đề xuất', style: TextStyle(fontSize: 13.5, color: textColor)),
-                      Text('Duy trì & tăng cơ giảm mỡ', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: textColor)),
+                      Text(l.menuSuggestedGoal, style: TextStyle(fontSize: 13.5, color: textColor)),
+                      Text(l.menuGoalMaintain, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: textColor)),
                     ]),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                'Bạn có bị dị ứng hay cần kiêng cữ món ăn nào không? Cho AI biết để thiết kế thực đơn 7 ngày phù hợp nhất.',
+                l.menuAllergyPrompt,
                 style: TextStyle(fontSize: 13, height: 1.5, color: mutedColor),
               ),
               const SizedBox(height: 14),
@@ -1416,7 +1428,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 controller: allergyController,
                 style: TextStyle(color: textColor),
                 decoration: InputDecoration(
-                  hintText: 'VD: "Tôi dị ứng hải sản", "Tôi ăn chay"...',
+                  hintText: l.menuAllergyHint,
                   hintStyle: TextStyle(fontSize: 12.5, color: mutedColor),
                   filled: true,
                   fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
@@ -1436,7 +1448,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       const CircularProgressIndicator(color: AppTheme.primary),
                       const SizedBox(height: 12),
                       Text(
-                        'AI đang thiết kế thực đơn 7 ngày phù hợp với bạn...',
+                        l.menuDesigningPlan,
                         style: TextStyle(color: mutedColor, fontSize: 11.5, fontWeight: FontWeight.w600),
                       ),
                     ],
@@ -1464,17 +1476,17 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
                        AppToast.show(
                          context,
-                         message: 'Thực đơn 7 ngày của bạn đã được AI tạo thành công!',
+                         message: l.menuPlanCreatedSuccess,
                          type: AppToastType.success,
                        );
                     } catch (e) {
                        setDialogState(() => isGenerating = false);
-                       AppToast.show(context, message: 'Lỗi tạo thực đơn: ${e.toString().replaceFirst('Exception: ', '')}', type: AppToastType.error);
+                       AppToast.show(context, message: l.menuCreatePlanError(e.toString().replaceFirst('Exception: ', '')), type: AppToastType.error);
                     }
                   },
-                  child: const Text(
-                    'Tạo thực đơn ngay',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                  child: Text(
+                    l.menuCreateMenuNow,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
                   ),
                 ),
             ],

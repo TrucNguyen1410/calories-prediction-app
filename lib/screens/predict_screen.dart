@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/workout.dart';
 import '../services/api_service.dart';
 import '../utils/responsive.dart';
@@ -97,15 +98,39 @@ class _PredictScreenState extends State<PredictScreen> {
     });
 
     if (result == null) {
-      AppToast.show(context, message: 'Dự đoán thất bại', type: AppToastType.error);
+      AppToast.show(context, message: AppLocalizations.of(context).predictFailed, type: AppToastType.error);
+    }
+  }
+
+  /// Nhãn hiển thị cho từng loại bài tập (giá trị gốc tiếng Việt vẫn giữ nguyên
+  /// để gửi API / tra cứu _intensityFactors; chỉ phần hiển thị được dịch).
+  String _activityLabel(AppLocalizations l, String a) {
+    switch (a) {
+      case "Gym":
+        return l.predictActivityGym;
+      case "Chạy bộ":
+        return l.predictActivityRunning;
+      case "Đạp xe":
+        return l.predictActivityCycling;
+      case "Bơi lội":
+        return l.predictActivitySwimming;
+      case "Yoga":
+        return l.predictActivityYoga;
+      case "Leo núi":
+        return l.predictActivityClimbing;
+      case "Đi bộ nhanh":
+        return l.predictActivityBriskWalk;
+      default:
+        return a;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Dự đoán Calo"),
+        title: Text(l.predictTitle),
         centerTitle: true,
       ),
       body: Center(
@@ -143,6 +168,7 @@ class _PredictScreenState extends State<PredictScreen> {
   }
 
   Widget _buildHeader() {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -161,8 +187,8 @@ class _PredictScreenState extends State<PredictScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Dự đoán Calo tiêu hao', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 18)),
-                Text('Nhập thông tin buổi tập để AI tính toán', style: Theme.of(context).textTheme.bodyMedium),
+                Text(l.predictHeaderTitle, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 18)),
+                Text(l.predictHeaderSubtitle, style: Theme.of(context).textTheme.bodyMedium),
               ],
             ),
           ),
@@ -180,13 +206,13 @@ class _PredictScreenState extends State<PredictScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
-        children: const [
-          Icon(LucideIcons.checkCircle2, color: Colors.green, size: 18),
-          SizedBox(width: 8),
+        children: [
+          const Icon(LucideIcons.checkCircle2, color: Colors.green, size: 18),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Đã tự điền cân nặng, chiều cao, tuổi từ hồ sơ của bạn. Bạn chỉ cần chọn bài tập & thời gian (có thể sửa nếu cần).',
-              style: TextStyle(fontSize: 12, color: Colors.green),
+              AppLocalizations.of(context).predictPrefillNote,
+              style: const TextStyle(fontSize: 12, color: Colors.green),
             ),
           ),
         ],
@@ -195,12 +221,13 @@ class _PredictScreenState extends State<PredictScreen> {
   }
 
   Widget _buildFormLayout({required bool isMobile}) {
+    final l = AppLocalizations.of(context);
     final fields = [
       _buildDropdown(),
-      _buildTextField("Cân nặng (kg)", _weightController, LucideIcons.scale),
-      _buildTextField("Chiều cao (cm)", _heightController, LucideIcons.ruler),
-      _buildTextField("Tuổi", _ageController, LucideIcons.user),
-      _buildTextField("Thời gian (phút)", _durationController, LucideIcons.timer),
+      _buildTextField(l.predictWeightKg, _weightController, LucideIcons.scale),
+      _buildTextField(l.predictHeightCm, _heightController, LucideIcons.ruler),
+      _buildTextField(l.predictAge, _ageController, LucideIcons.user),
+      _buildTextField(l.predictDurationMin, _durationController, LucideIcons.timer),
     ];
 
     if (isMobile) {
@@ -219,21 +246,23 @@ class _PredictScreenState extends State<PredictScreen> {
   }
 
   Widget _buildDropdown() {
+    final l = AppLocalizations.of(context);
     return DropdownButtonFormField<String>(
       value: _selectedActivity,
-      items: _activities.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
+      items: _activities.map((a) => DropdownMenuItem(value: a, child: Text(_activityLabel(l, a)))).toList(),
       onChanged: (val) => setState(() => _selectedActivity = val),
-      decoration: const InputDecoration(labelText: "Loại bài tập", prefixIcon: Icon(LucideIcons.dumbbell)),
-      validator: (val) => val == null ? "Bắt buộc" : null,
+      decoration: InputDecoration(labelText: l.predictActivityType, prefixIcon: const Icon(LucideIcons.dumbbell)),
+      validator: (val) => val == null ? l.predictRequired : null,
     );
   }
 
   Widget _buildTextField(String label, TextEditingController controller, IconData icon) {
+    final l = AppLocalizations.of(context);
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
-      validator: (val) => val == null || val.isEmpty ? "Bắt buộc" : null,
+      validator: (val) => val == null || val.isEmpty ? l.predictRequired : null,
     );
   }
 
@@ -242,7 +271,7 @@ class _PredictScreenState extends State<PredictScreen> {
         ? const CircularProgressIndicator()
         : ElevatedButton(
             onPressed: _predictCalories,
-            child: const Text('TÍNH TOÁN KẾT QUẢ'),
+            child: Text(AppLocalizations.of(context).predictCalculate),
           );
   }
 
@@ -258,14 +287,14 @@ class _PredictScreenState extends State<PredictScreen> {
       ),
       child: Column(
         children: [
-          const Text('KẾT QUẢ DỰ ĐOÁN', style: TextStyle(letterSpacing: 2, fontWeight: FontWeight.bold, color: Colors.grey)),
+          Text(AppLocalizations.of(context).predictResultLabel, style: const TextStyle(letterSpacing: 2, fontWeight: FontWeight.bold, color: Colors.grey)),
           const SizedBox(height: 16),
           Text(
             '${_predictedCalories!.toStringAsFixed(1)} kcal',
             style: Theme.of(context).textTheme.displayLarge?.copyWith(color: AppTheme.primary),
           ),
           const SizedBox(height: 8),
-          const Text('Lượng calo bạn sẽ tiêu hao trong buổi tập này', textAlign: TextAlign.center),
+          Text(AppLocalizations.of(context).predictResultCaption, textAlign: TextAlign.center),
         ],
       ),
     );
@@ -275,7 +304,7 @@ class _PredictScreenState extends State<PredictScreen> {
     return OutlinedButton.icon(
       onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryScreen())),
       icon: const Icon(LucideIcons.history),
-      label: const Text('XEM LỊCH SỬ DỰ ĐOÁN'),
+      label: Text(AppLocalizations.of(context).predictViewHistory),
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(double.infinity, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

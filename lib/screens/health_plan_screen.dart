@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/health_provider.dart';
 import '../theme.dart';
 
@@ -19,12 +20,13 @@ class _HealthPlanScreenState extends ConsumerState<HealthPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final healthState = ref.watch(healthProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: const Text('Kế hoạch Cá nhân AI', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l.healthPlanTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
         elevation: 0,
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
@@ -42,19 +44,20 @@ class _HealthPlanScreenState extends ConsumerState<HealthPlanScreen> {
   }
 
   Widget _buildEmptyState() {
+    final l = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.auto_awesome, size: 64, color: Colors.grey),
           const SizedBox(height: 16),
-          const Text('Chưa có kế hoạch nào', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(l.healthPlanEmpty, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('Hãy yêu cầu AI tạo kế hoạch cho bạn.', style: TextStyle(color: Colors.grey)),
+          Text(l.healthPlanEmptySubtitle, style: const TextStyle(color: Colors.grey)),
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () => ref.read(healthProvider.notifier).loadPlan(),
-            child: const Text('Tạo kế hoạch ngay'),
+            child: Text(l.healthPlanCreateNow),
           ),
         ],
       ),
@@ -70,13 +73,13 @@ class _HealthPlanScreenState extends ConsumerState<HealthPlanScreen> {
       child: Column(
         children: [
           _buildStatusHeader(plan),
-          const TabBar(
+          TabBar(
             labelColor: AppTheme.primary,
             unselectedLabelColor: Colors.grey,
             indicatorColor: AppTheme.primary,
             tabs: [
-              Tab(text: 'Thực đơn 7 ngày', icon: Icon(Icons.restaurant)),
-              Tab(text: 'Lịch tập luyện', icon: Icon(Icons.calendar_today)),
+              Tab(text: AppLocalizations.of(context).healthPlanTab7DayMenu, icon: const Icon(Icons.restaurant)),
+              Tab(text: AppLocalizations.of(context).healthPlanTabWorkout, icon: const Icon(Icons.calendar_today)),
             ],
           ),
           Expanded(
@@ -93,6 +96,7 @@ class _HealthPlanScreenState extends ConsumerState<HealthPlanScreen> {
   }
 
   Widget _buildStatusHeader(Map<String, dynamic> plan) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       margin: const EdgeInsets.all(20),
@@ -110,14 +114,14 @@ class _HealthPlanScreenState extends ConsumerState<HealthPlanScreen> {
               const Icon(Icons.stars, color: Colors.amber),
               const SizedBox(width: 8),
               Text(
-                'Lời khuyên: ${plan['bmi_status'] ?? 'Bình thường'}',
+                l.healthPlanAdvice(plan['bmi_status'] ?? l.recordsBmiNormal),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Text(
-            plan['advice'] ?? 'Dựa trên chỉ số cơ thể của bạn, AI đã thiết kế một kế hoạch tối ưu.',
+            plan['advice'] ?? l.healthPlanDefaultAdvice,
             style: TextStyle(color: Colors.grey[700], fontSize: 14),
           ),
         ],
@@ -145,13 +149,13 @@ class _HealthPlanScreenState extends ConsumerState<HealthPlanScreen> {
                 backgroundColor: AppTheme.primary.withOpacity(0.1),
                 child: Text('${meal['day']}', style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold)),
               ),
-              title: Text('Ngày ${meal['day']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: const Text('Xem thực đơn chi tiết', style: TextStyle(fontSize: 12)),
+              title: Text(AppLocalizations.of(context).healthPlanDayLabel(meal['day']), style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text(AppLocalizations.of(context).healthPlanViewDetail, style: const TextStyle(fontSize: 12)),
               children: [
-                _buildMealItem(Icons.sunny, 'Sáng', meal['breakfast']),
-                _buildMealItem(Icons.wb_sunny_outlined, 'Trưa', meal['lunch']),
-                _buildMealItem(Icons.apple, 'Snack', meal['snack']),
-                _buildMealItem(Icons.nightlight_round, 'Tối', meal['dinner']),
+                _buildMealItem(Icons.sunny, AppLocalizations.of(context).healthPlanBreakfast, meal['breakfast']),
+                _buildMealItem(Icons.wb_sunny_outlined, AppLocalizations.of(context).healthPlanLunch, meal['lunch']),
+                _buildMealItem(Icons.apple, AppLocalizations.of(context).healthPlanSnack, meal['snack']),
+                _buildMealItem(Icons.nightlight_round, AppLocalizations.of(context).healthPlanDinner, meal['dinner']),
                 const SizedBox(height: 16),
               ],
             ),
@@ -206,8 +210,8 @@ class _HealthPlanScreenState extends ConsumerState<HealthPlanScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(ex['name'] ?? 'Bài tập', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text('${ex['sets']} hiệp x ${ex['reps']} lần • ${ex['benefit']}', style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+                    Text(ex['name'] ?? AppLocalizations.of(context).healthPlanExerciseFallback, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(AppLocalizations.of(context).healthPlanSetsReps(ex['sets'], ex['reps'], ex['benefit']), style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                   ],
                 ),
               ),

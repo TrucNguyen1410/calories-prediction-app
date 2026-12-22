@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import '../models/workout.dart';
 import '../utils/responsive.dart';
@@ -103,16 +104,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  static const List<String> _weekdayLabels = ['', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  // Nhãn thứ viết tắt (index theo DateTime.weekday: 1=T2..7=CN), đa ngôn ngữ.
+  List<String> _weekdayLabelsL(AppLocalizations l) =>
+      ['', l.homeDowMon, l.homeDowTue, l.homeDowWed, l.homeDowThu, l.homeDowFri, l.homeDowSat, l.homeDowSun];
+
+  // Nhãn thứ đầy đủ (index theo DateTime.weekday), đa ngôn ngữ.
+  List<String> _fullWeekdayLabelsL(AppLocalizations l) =>
+      ['', l.homeWeekdayMonday, l.homeWeekdayTuesday, l.homeWeekdayWednesday, l.homeWeekdayThursday, l.homeWeekdayFriday, l.homeWeekdaySaturday, l.homeWeekdaySunday];
 
   /// Nhãn 7 ngày cho biểu đồ, tính đúng theo ngày thực tế (today-6 → today) thay
   /// vì cố định "T2..CN" — vì dữ liệu weeklyIntake/weeklyBurned luôn là cửa sổ
   /// trượt 7 ngày kết thúc ở HÔM NAY, không phải luôn kết thúc vào Chủ Nhật.
-  List<String> _weeklyChartDayLabels() {
+  List<String> _weeklyChartDayLabels(AppLocalizations l) {
     final now = DateTime.now();
+    final labels = _weekdayLabelsL(l);
     return List.generate(7, (i) {
       final d = now.subtract(Duration(days: 6 - i));
-      return _weekdayLabels[d.weekday];
+      return labels[d.weekday];
     });
   }
 
@@ -135,10 +143,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildDayStrip(bool isDark, HealthState state) {
+    final l = AppLocalizations.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final weekDays = List.generate(7, (i) => today.add(Duration(days: i - 3)));
     final accent = AppTheme.heroAccent(isDark);
+    final dayLabels = _weekdayLabelsL(l);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -172,7 +182,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _weekdayLabels[d.weekday],
+                  dayLabels[d.weekday],
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: labelColor),
                 ),
                 const SizedBox(height: 8),
@@ -229,11 +239,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  static const List<String> _fullWeekdayLabels = ['', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
-
   void _showDaySummaryDialog(DateTime day, double intake, double burned, double target) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dateLabel = '${_fullWeekdayLabels[day.weekday]}, ${DateFormat('dd/MM/yyyy').format(day)}';
+    final dateLabel = '${_fullWeekdayLabelsL(l)[day.weekday]}, ${DateFormat('dd/MM/yyyy').format(day)}';
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -246,15 +255,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildNutrientRow('Calo đã nạp', '${intake.toStringAsFixed(0)} kcal'),
-            _buildNutrientRow('Calo đã đốt', '${burned.toStringAsFixed(0)} kcal'),
-            _buildNutrientRow('Mục tiêu hôm đó', '${target.toStringAsFixed(0)} kcal'),
+            _buildNutrientRow(l.homeCaloriesIn, '${intake.toStringAsFixed(0)} kcal'),
+            _buildNutrientRow(l.homeCaloriesBurned, '${burned.toStringAsFixed(0)} kcal'),
+            _buildNutrientRow(l.homeDayTarget, '${target.toStringAsFixed(0)} kcal'),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold)),
+            child: Text(l.commonClose, style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -262,6 +271,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildHeader(HealthState state) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
@@ -279,10 +289,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Chào mừng trở lại 👋', style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[600], fontSize: 14, fontWeight: FontWeight.w500)),
+                    Text(l.homeWelcomeBack, style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[600], fontSize: 14, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
                     Text(
-                      state.userData?['name'] ?? 'Người dùng',
+                      state.userData?['name'] ?? l.homeDefaultUser,
                       style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87, letterSpacing: -0.5),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
@@ -306,13 +316,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             icon: LucideIcons.refreshCw,
                             color: isDark ? const Color(0xFFBB86FC) : AppTheme.primary,
                             size: 20,
-                            tooltip: 'Đồng bộ dữ liệu',
+                            tooltip: l.homeSyncTooltip,
                             onPressed: () async {
                               setState(() => _isSyncing = true);
 
                               AppToast.show(
                                 context,
-                                message: 'Đang đồng bộ dữ liệu với máy chủ và thiết bị đeo...',
+                                message: l.homeSyncing,
                                 type: AppToastType.info,
                               );
 
@@ -323,7 +333,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 if (mounted) {
                                   AppToast.show(
                                     context,
-                                    message: 'Đồng bộ thành công! Chỉ số calo đã được làm mới.',
+                                    message: l.homeSyncSuccess,
                                     type: AppToastType.success,
                                   );
                                 }
@@ -331,7 +341,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 if (mounted) {
                                   AppToast.show(
                                     context,
-                                    message: 'Lỗi đồng bộ: $e',
+                                    message: l.homeSyncError(e.toString()),
                                     type: AppToastType.error,
                                   );
                                 }
@@ -457,6 +467,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildTodayGoalCard(HealthState state) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final intake = state.todayIntake;
     final target = state.dailyCalorieTarget;
@@ -466,7 +477,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final gaugeColor = AppTheme.primary;
 
     return _buildBentoCard(
-      title: 'Mục tiêu hôm nay',
+      title: l.homeTodayGoal,
       color: Theme.of(context).cardColor,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -492,7 +503,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'kcal đã nạp hôm nay',
+                  l.homeKcalInToday,
                   style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontWeight: FontWeight.w500),
                 ),
               ],
@@ -516,8 +527,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildBMICard(HealthState state) {
+    final l = AppLocalizations.of(context);
     double bmi = 0.0;
-    String status = "Chưa có";
+    String status = l.homeBmiNone;
     Color statusColor = Colors.grey;
     double height = 0.0;
     double weight = 0.0;
@@ -528,19 +540,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (height > 0 && weight > 0) {
         bmi = weight / ((height / 100) * (height / 100));
         if (bmi < 18.5) {
-          status = "Gầy";
+          status = l.homeBmiUnderweight;
           statusColor = Colors.blue;
         } else if (bmi >= 18.5 && bmi <= 22.9) {
-          status = "Bình thường";
+          status = l.homeBmiNormal;
           statusColor = Colors.green;
         } else if (bmi >= 23.0 && bmi <= 24.9) {
-          status = "Thừa cân nhẹ";
+          status = l.homeBmiOverweightMild;
           statusColor = Colors.orangeAccent;
         } else if (bmi >= 25.0 && bmi <= 29.9) {
-          status = "Béo phì độ 1";
+          status = l.homeBmiObese1;
           statusColor = Colors.redAccent;
         } else {
-          status = "Béo phì độ 2";
+          status = l.homeBmiObese2;
           statusColor = const Color(0xFFB71C1C);
         }
       }
@@ -550,7 +562,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return _buildBentoCard(
       key: ref.read(tourKeysProvider).bmiKey,
-      title: 'Chỉ số BMI của bạn',
+      title: l.homeBmiTitle,
       color: Theme.of(context).cardColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -580,7 +592,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            height > 0 && weight > 0 ? '${height.toInt()} cm • ${weight.toStringAsFixed(0)} kg' : 'Chưa thiết lập chiều cao/cân nặng',
+            height > 0 && weight > 0 ? '${height.toInt()} cm • ${weight.toStringAsFixed(0)} kg' : l.homeBmiNoHeightWeight,
             style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontSize: 13, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 18),
@@ -589,10 +601,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _bmiLegendDot('Gầy', Colors.blue, isDark),
-              _bmiLegendDot('Bình thường', Colors.green, isDark),
-              _bmiLegendDot('Thừa cân', Colors.orangeAccent, isDark),
-              _bmiLegendDot('Béo phì', const Color(0xFFB71C1C), isDark),
+              _bmiLegendDot(l.homeBmiUnderweight, Colors.blue, isDark),
+              _bmiLegendDot(l.homeBmiNormal, Colors.green, isDark),
+              _bmiLegendDot(l.homeBmiOverweight, Colors.orangeAccent, isDark),
+              _bmiLegendDot(l.homeBmiObese, const Color(0xFFB71C1C), isDark),
             ],
           ),
         ],
@@ -665,6 +677,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildCaloriesCard(HealthState state) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     // Hiển thị calo đã đốt từ tập luyện hôm nay
     final burned = state.todayBurned;
@@ -673,7 +686,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final progress = (burned / burnTarget).clamp(0.0, 1.0);
 
     return _buildBentoCard(
-      title: 'Calo đã đốt hôm nay',
+      title: l.homeCaloriesBurnedToday,
       color: Theme.of(context).cardColor,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -714,7 +727,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Mục tiêu: ${burnTarget.toInt()} kcal/ngày',
+                  l.homeBurnTarget(burnTarget.toInt()),
                   style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontSize: 13, fontWeight: FontWeight.w500),
                 ),
                 if (burned > 0) ...[
@@ -724,7 +737,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       const Icon(LucideIcons.flame, color: AppTheme.primary, size: 14),
                       const SizedBox(width: 4),
-                      Text('Đang cháy!', style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontSize: 12, fontWeight: FontWeight.w600)),
+                      Text(l.homeBurning, style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontSize: 12, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ],
@@ -738,6 +751,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 
   Widget _buildWaterCard(HealthState state) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final current = state.todayWaterMl;
     final target = state.waterTargetMl;
@@ -745,7 +759,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return _buildBentoCard(
       key: ref.read(tourKeysProvider).waterKey,
-      title: 'Nước uống hôm nay',
+      title: l.homeWaterTitle,
       color: Theme.of(context).cardColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,8 +801,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               Expanded(
                 child: Text(
                   current >= target
-                      ? 'Đã đạt mục tiêu hôm nay! 🎉'
-                      : 'Còn ${((target - current) / 1000).toStringAsFixed(1)} L nữa là đạt mục tiêu.',
+                      ? l.homeWaterGoalReached
+                      : l.homeWaterRemaining(((target - current) / 1000).toStringAsFixed(1)),
                   style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontSize: 13, fontWeight: FontWeight.w500),
                 ),
               ),
@@ -802,7 +816,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _waterQuickButton('+500ml', 500),
               const Spacer(),
               IconButton(
-                tooltip: 'Hoàn tác',
+                tooltip: l.homeUndo,
                 onPressed: current > 0 ? () => ref.read(healthProvider.notifier).undoWater() : null,
                 icon: Icon(LucideIcons.undo2, size: 18, color: isDark ? const Color(0xFF949BA4) : Colors.grey),
                 padding: EdgeInsets.zero,
@@ -830,6 +844,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildStepsCard(HealthState state) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final steps = state.todaySteps;
     const double stepGoal = 10000.0;
@@ -837,7 +852,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return _buildBentoCard(
       key: ref.read(tourKeysProvider).stepsKey,
-      title: 'Bước chân hôm nay',
+      title: l.homeStepsTitle,
       color: Theme.of(context).cardColor,
       action: TextButton(
         style: TextButton.styleFrom(
@@ -846,12 +861,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         onPressed: () => showWalkTrackerSheet(context),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Đi bộ', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
-            SizedBox(width: 4),
-            Icon(LucideIcons.footprints, size: 15, color: AppTheme.primary),
+            Text(l.homeWalk, style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+            const SizedBox(width: 4),
+            const Icon(LucideIcons.footprints, size: 15, color: AppTheme.primary),
           ],
         ),
       ),
@@ -887,7 +902,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Mục tiêu: 10.000 bước',
+                Text(l.homeStepsGoal,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontSize: 13, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 6),
@@ -909,10 +924,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildAICard() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return _buildBentoCard(
       key: ref.read(tourKeysProvider).aiDiaryKey,
-      title: 'Nhật ký dinh dưỡng AI',
+      title: l.homeAiDiaryTitle,
       color: Theme.of(context).cardColor,
       action: TextButton(
         style: TextButton.styleFrom(
@@ -927,12 +943,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           );
           ref.read(healthProvider.notifier).refreshAll();
         },
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Lịch sử', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
-            SizedBox(width: 4),
-            Icon(LucideIcons.history, size: 15, color: AppTheme.primary),
+            Text(l.homeHistory, style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+            const SizedBox(width: 4),
+            const Icon(LucideIcons.history, size: 15, color: AppTheme.primary),
           ],
         ),
       ),
@@ -944,7 +960,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             controller: _quickLogController,
             style: const TextStyle(fontSize: 13),
             decoration: InputDecoration(
-              hintText: 'Bạn vừa ăn gì hôm nay?',
+              hintText: l.homeFoodHint,
               hintStyle: TextStyle(fontSize: 12, color: Colors.grey[400]),
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1008,13 +1024,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             physics: const BouncingScrollPhysics(),
             child: Row(
               children: [
-                _buildQuickTag('🥣 Ăn sáng'),
+                _buildQuickTag(l.homeTagBreakfast),
                 const SizedBox(width: 8),
-                _buildQuickTag('🥗 Ăn trưa'),
+                _buildQuickTag(l.homeTagLunch),
                 const SizedBox(width: 8),
-                _buildQuickTag('🥩 Ăn tối'),
+                _buildQuickTag(l.homeTagDinner),
                 const SizedBox(width: 8),
-                _buildQuickTag('🍎 Ăn nhẹ'),
+                _buildQuickTag(l.homeTagSnack),
               ],
             ),
           ),
@@ -1060,10 +1076,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildAIWorkoutCard() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return _buildBentoCard(
       key: ref.read(tourKeysProvider).aiWorkoutKey,
-      title: 'Nhật ký tập luyện AI',
+      title: l.homeAiWorkoutTitle,
       color: Theme.of(context).cardColor,
       action: TextButton(
         style: TextButton.styleFrom(
@@ -1078,12 +1095,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           );
           ref.read(healthProvider.notifier).refreshAll();
         },
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Lịch sử', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
-            SizedBox(width: 4),
-            Icon(LucideIcons.history, size: 15, color: AppTheme.primary),
+            Text(l.homeHistory, style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+            const SizedBox(width: 4),
+            const Icon(LucideIcons.history, size: 15, color: AppTheme.primary),
           ],
         ),
       ),
@@ -1095,7 +1112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             controller: _workoutInputController,
             style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
             decoration: InputDecoration(
-              hintText: 'Bạn đã tập luyện gì hôm nay?',
+              hintText: l.homeWorkoutHint,
               hintStyle: TextStyle(fontSize: 12, color: Colors.grey[400]),
               suffixIcon: Container(
                 margin: const EdgeInsets.only(right: 8),
@@ -1132,13 +1149,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             physics: const BouncingScrollPhysics(),
             child: Row(
               children: [
-                _buildWorkoutQuickTag('🏃 Đi bộ'),
+                _buildWorkoutQuickTag(l.homeWTagWalk),
                 const SizedBox(width: 8),
-                _buildWorkoutQuickTag('🚴 Đạp xe'),
+                _buildWorkoutQuickTag(l.homeWTagCycling),
                 const SizedBox(width: 8),
-                _buildWorkoutQuickTag('💪 Kháng lực'),
+                _buildWorkoutQuickTag(l.homeWTagStrength),
                 const SizedBox(width: 8),
-                _buildWorkoutQuickTag('🏊 Bơi lội'),
+                _buildWorkoutQuickTag(l.homeWTagSwim),
               ],
             ),
           ),
@@ -1185,6 +1202,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _handleWorkoutQuickLog(String text) async {
     if (text.isEmpty) return;
+    final l = AppLocalizations.of(context);
 
     showDialog(
       context: context,
@@ -1219,7 +1237,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       } else {
         AppToast.show(
           context,
-          message: parsedJson?['message'] ?? (replyStr.isNotEmpty ? replyStr : 'Không thể phân tích hoạt động. Vui lòng nhập rõ dạng: "Chạy bộ 30 phút"'),
+          message: parsedJson?['message'] ?? (replyStr.isNotEmpty ? replyStr : l.homeWorkoutParseFail),
           type: AppToastType.info,
         );
       }
@@ -1227,21 +1245,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       Navigator.pop(context); // Hide loading dialog
       AppToast.show(
         context,
-        message: 'Lỗi phân tích bài tập: $e',
+        message: l.homeWorkoutAnalyzeError(e.toString()),
         type: AppToastType.error,
       );
     }
   }
 
   void _showWorkoutConfirmationSheet(Map<String, dynamic> data) {
-    final activityName = data['activityName'] ?? 'Tập luyện';
-    final duration = (data['duration'] is num) 
+    final l = AppLocalizations.of(context);
+    final activityName = data['activityName'] ?? l.homeWorkoutFallbackName;
+    final duration = (data['duration'] is num)
         ? (data['duration'] as num).toDouble() 
         : double.tryParse(data['duration']?.toString() ?? '0') ?? 0.0;
     final caloriesBurned = (data['caloriesBurned'] is num) 
         ? (data['caloriesBurned'] as num).toDouble() 
         : double.tryParse(data['caloriesBurned']?.toString() ?? '0') ?? 0.0;
-    final message = data['message'] ?? 'Tuyệt vời!';
+    final message = data['message'] ?? l.homeGreatJob;
 
     showModalBottomSheet(
       context: context,
@@ -1257,9 +1276,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Xác nhận tập luyện', 
+                l.homeConfirmWorkout,
                 style: TextStyle(
-                  fontSize: 20, 
+                  fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: isDark ? const Color(0xFFF2F3F5) : Colors.black87
                 )
@@ -1274,9 +1293,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              _buildNutrientRow('Hoạt động', activityName),
-              _buildNutrientRow('Thời gian', '${duration.toStringAsFixed(0)} phút'),
-              _buildNutrientRow('Calories tiêu hao', '${caloriesBurned.toStringAsFixed(0)} kcal'),
+              _buildNutrientRow(l.homeActivity, activityName),
+              _buildNutrientRow(l.homeDuration, l.homeMinutesValue(duration.toStringAsFixed(0))),
+              _buildNutrientRow(l.homeCaloriesBurnedLabel, '${caloriesBurned.toStringAsFixed(0)} kcal'),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -1304,19 +1323,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                       AppToast.show(
                         context,
-                        message: 'Đã lưu thành công $caloriesBurned kcal!',
+                        message: l.homeWorkoutSaved(caloriesBurned.toStringAsFixed(0)),
                         type: AppToastType.success,
                       );
                     } catch (e) {
                       Navigator.pop(context); // Hide loading dialog
                       AppToast.show(
                         context,
-                        message: 'Lỗi khi lưu: $e',
+                        message: l.homeSaveError(e.toString()),
                         type: AppToastType.error,
                       );
                     }
                   },
-                  child: const Text('Lưu vào nhật ký', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                  child: Text(l.homeSaveToDiary, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                 ),
               ),
               const SizedBox(height: 24),
@@ -1328,15 +1347,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildLineChartCard(HealthState state) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return _buildBentoCard(
-      title: 'Xu hướng calo nạp vào (7 ngày qua)',
+      title: l.homeIntakeTrend,
       color: Theme.of(context).cardColor,
       child: Container(
         height: 220,
         padding: const EdgeInsets.only(top: 24, right: 16, bottom: 8),
-        child: state.weeklyIntake.isEmpty 
-          ? const Center(child: Text('Chưa có dữ liệu đồ thị', style: TextStyle(color: Colors.grey, fontSize: 12)))
+        child: state.weeklyIntake.isEmpty
+          ? Center(child: Text(l.homeNoChartData, style: const TextStyle(color: Colors.grey, fontSize: 12)))
           : LineChart(
           LineChartData(
             gridData: FlGridData(
@@ -1351,7 +1371,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   reservedSize: 30,
                   getTitlesWidget: (val, meta) {
                     if (val % 1 != 0 || val < 0 || val >= 7) return const SizedBox();
-                    final days = _weeklyChartDayLabels();
+                    final days = _weeklyChartDayLabels(l);
                     return SideTitleWidget(
                       axisSide: meta.axisSide,
                       child: Text(days[val.toInt()], style: TextStyle(fontSize: 10, color: isDark ? const Color(0xFF949BA4) : Colors.grey, fontWeight: FontWeight.bold)),
@@ -1391,15 +1411,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildBarChartCard(HealthState state) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return _buildBentoCard(
-      title: 'Nạp vs Đốt (kcal)',
+      title: l.homeInVsBurn,
       color: Theme.of(context).cardColor,
       child: Container(
         height: 220,
         padding: const EdgeInsets.only(top: 24, bottom: 8),
         child: (state.weeklyIntake.isEmpty || state.weeklyBurned.isEmpty)
-          ? const Center(child: Text('Chưa có dữ liệu', style: TextStyle(color: Colors.grey, fontSize: 12)))
+          ? Center(child: Text(l.homeNoData, style: const TextStyle(color: Colors.grey, fontSize: 12)))
           : BarChart(
           BarChartData(
             gridData: FlGridData(show: false),
@@ -1410,7 +1431,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   reservedSize: 30,
                   getTitlesWidget: (val, meta) {
                     if (val % 1 != 0 || val < 0 || val >= 7) return const SizedBox();
-                    final days = _weeklyChartDayLabels();
+                    final days = _weeklyChartDayLabels(l);
                     return SideTitleWidget(
                       axisSide: meta.axisSide,
                       child: Text(days[val.toInt()], style: TextStyle(fontSize: 9, color: isDark ? const Color(0xFF949BA4) : Colors.grey, fontWeight: FontWeight.bold)),
@@ -1456,6 +1477,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _handleImagePick() async {
+    final l = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).cardColor,
@@ -1471,18 +1493,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tải ảnh phân tích dinh dưỡng',
+                l.homeUploadPhotoTitle,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
               ),
               const SizedBox(height: 6),
               Text(
-                'Chọn cách bạn muốn thêm ảnh món ăn',
+                l.homeUploadPhotoSubtitle,
                 style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500]),
               ),
               const SizedBox(height: 20),
               _buildImageSourceOption(
                 icon: LucideIcons.camera,
-                label: 'Chụp ảnh mới',
+                label: l.homeTakePhoto,
                 isDark: isDark,
                 onTap: () {
                   Navigator.pop(context);
@@ -1492,7 +1514,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 12),
               _buildImageSourceOption(
                 icon: LucideIcons.image,
-                label: 'Chọn ảnh từ thư viện',
+                label: l.homePickFromGallery,
                 isDark: isDark,
                 onTap: () {
                   Navigator.pop(context);
@@ -1546,6 +1568,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
+    final l = AppLocalizations.of(context);
     try {
       final ImagePicker picker = ImagePicker();
       final XFile? file = await picker.pickImage(
@@ -1565,13 +1588,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } catch (e) {
       AppToast.show(
         context,
-        message: 'Lỗi tải ảnh: $e',
+        message: l.homeImagePickError(e.toString()),
         type: AppToastType.error,
       );
     }
   }
 
   Future<void> _analyzeData({String? text, List<int>? imageBytes, String? fileName}) async {
+    final l = AppLocalizations.of(context);
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -1586,7 +1610,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!isFood) {
         AppToast.show(
           context,
-          message: data['message'] ?? 'Không nhận diện được món ăn trong ảnh này. Vui lòng thử ảnh khác rõ hơn.',
+          message: data['message'] ?? l.homeNotFoodWarning,
           type: AppToastType.warning,
         );
         return;
@@ -1600,6 +1624,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _showConfirmationSheet(Map<String, dynamic> data) {
+    final l = AppLocalizations.of(context);
     bool isSaving = false;
     showModalBottomSheet(
       context: context,
@@ -1658,7 +1683,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  data['foodName'] ?? 'Không rõ',
+                  data['foodName'] ?? l.commonUnknown,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
                 ),
                 if (data['servingSize'] != null && data['servingSize'].toString().isNotEmpty) ...[
@@ -1681,7 +1706,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 if (data['ingredients'] is List && (data['ingredients'] as List).isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Text(
-                    'Chi tiết từng thành phần',
+                    l.homeIngredientBreakdown,
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF949BA4) : Colors.grey[600]),
                   ),
                   const SizedBox(height: 8),
@@ -1730,7 +1755,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             side: BorderSide(color: isDark ? const Color(0xFF35373C) : Colors.grey[300]!),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
-                          child: Text('Hủy', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
+                          child: Text(l.commonCancel, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
                         ),
                       ),
                     ),
@@ -1802,7 +1827,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               if (mounted) {
                                 AppToast.show(
                                   context,
-                                  message: 'Đã lưu món ăn thành công!',
+                                  message: l.homeMealSaved,
                                   type: AppToastType.success,
                                 );
                               }
@@ -1811,7 +1836,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               if (mounted) {
                                 AppToast.show(
                                   context,
-                                  message: 'Lưu thất bại, vui lòng thử lại: ${e.toString().replaceFirst('Exception: ', '')}',
+                                  message: l.homeMealSaveFailed(e.toString().replaceFirst('Exception: ', '')),
                                   type: AppToastType.error,
                                 );
                               }
@@ -1822,7 +1847,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   width: 20, height: 20,
                                   child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                                 )
-                              : const Text('Lưu vào nhật ký', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                              : Text(l.homeSaveToDiary, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                         ),
                       ),
                     ),
@@ -1968,11 +1993,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildRecentWorkoutsHeader() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Lịch sử tập luyện', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
+        Text(l.homeWorkoutHistory, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
         TextButton(
           onPressed: () {
             Navigator.push(
@@ -1980,10 +2006,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               MaterialPageRoute(builder: (context) => const HistoryScreen()),
             );
           },
-          child: const Row(
+          child: Row(
             children: [
-              Text('Xem tất cả', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
-              Icon(LucideIcons.chevronRight, size: 16, color: AppTheme.primary),
+              Text(l.homeSeeAll, style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+              const Icon(LucideIcons.chevronRight, size: 16, color: AppTheme.primary),
             ],
           ),
         ),
@@ -1992,6 +2018,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildWorkoutList(List<Workout> workouts) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (workouts.isEmpty) {
       return Container(
@@ -2004,8 +2031,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             BoxShadow(color: Colors.black.withOpacity(isDark ? 0.30 : 0.10), blurRadius: 24, offset: const Offset(0, 10), spreadRadius: -6),
           ],
         ),
-        child: const Center(
-          child: Text('Chưa có lịch sử tập luyện hôm nay', style: TextStyle(color: Colors.grey, fontSize: 13)),
+        child: Center(
+          child: Text(l.homeNoWorkoutToday, style: const TextStyle(color: Colors.grey, fontSize: 13)),
         ),
       );
     }
@@ -2044,7 +2071,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Text(w.activityType, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
                     const SizedBox(height: 4),
                     Text(
-                      '${w.duration.toInt()} phút • ${DateFormat('dd/MM HH:mm').format(DateTime.parse(w.date))}',
+                      l.homeWorkoutMinutesDate(w.duration.toInt().toString(), DateFormat('dd/MM HH:mm').format(DateTime.parse(w.date))),
                       style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontWeight: FontWeight.w500),
                     ),
                   ],
@@ -2094,6 +2121,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _startInteractiveTour() {
+    final l = AppLocalizations.of(context);
     final tourKeys = ref.read(tourKeysProvider);
 
     if (tourKeys.bmiKey.currentContext == null) {
@@ -2109,51 +2137,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final targets = <TargetFocus>[
       _tourTarget(
         id: "bmi", key: tourKeys.bmiKey,
-        title: "📊 Chỉ số BMI của bạn",
-        message: "BMI tự động tính từ cân nặng & chiều cao, phân loại theo chuẩn Châu Á. Chạm để xem thể trạng.",
+        title: l.homeTourBmiTitle,
+        message: l.homeTourBmiMsg,
       ),
       _tourTarget(
         id: "steps", key: tourKeys.stepsKey,
-        title: "👟 Bước chân hôm nay",
-        message: "Số bước tự đồng bộ từ Google Fit khi bạn đăng nhập bằng Google. Mục tiêu 10.000 bước/ngày.",
+        title: l.homeTourStepsTitle,
+        message: l.homeTourStepsMsg,
       ),
       _tourTarget(
         id: "water", key: tourKeys.waterKey,
-        title: "💧 Nước uống hôm nay",
-        message: "Bấm +250ml / +500ml để ghi lượng nước. Mục tiêu được tính theo cân nặng của bạn.",
+        title: l.homeTourWaterTitle,
+        message: l.homeTourWaterMsg,
       ),
       _tourTarget(
         id: "aiDiary", key: tourKeys.aiDiaryKey,
-        title: "📝 Nhật ký dinh dưỡng AI",
-        message: "Nhập tên món hoặc tải ẢNH món ăn, AI sẽ tính calo và các chất dinh dưỡng nạp vào.",
+        title: l.homeTourAiDiaryTitle,
+        message: l.homeTourAiDiaryMsg,
       ),
       _tourTarget(
         id: "aiWorkout", key: tourKeys.aiWorkoutKey,
-        title: "🏋️ Nhật ký tập luyện AI",
-        message: "Gõ hoạt động vừa tập (VD: \"chạy bộ 30 phút\"), AI tính calo đã đốt và lưu vào thống kê.",
+        title: l.homeTourAiWorkoutTitle,
+        message: l.homeTourAiWorkoutMsg,
       ),
       _tourTarget(
         id: "chatbot", key: tourKeys.chatbotKey,
-        title: "🤖 Trợ lý Sức khỏe AI",
-        message: "Bong bóng chat để hỏi đáp mọi lúc về sức khỏe, dinh dưỡng, tập luyện.",
+        title: l.homeTourChatbotTitle,
+        message: l.homeTourChatbotMsg,
         align: ContentAlign.top, shape: ShapeLightFocus.Circle, radius: 0,
       ),
       _tourTarget(
         id: "menuTab", key: tourKeys.menuTabKey,
-        title: "📅 Thực đơn Dinh dưỡng AI",
-        message: "Tab Thực đơn: nhờ AI thiết kế thực đơn ăn kiêng/ăn chay 7 ngày theo sở thích.",
+        title: l.homeTourMenuTitle,
+        message: l.homeTourMenuMsg,
         align: ContentAlign.top,
       ),
       _tourTarget(
         id: "statsTab", key: tourKeys.statsTabKey,
-        title: "📈 Thống kê",
-        message: "Xem biểu đồ calo nạp/đốt, xu hướng cân nặng & BMI theo 7 ngày.",
+        title: l.homeTourStatsTitle,
+        message: l.homeTourStatsMsg,
         align: ContentAlign.top,
       ),
       _tourTarget(
         id: "profileTab", key: tourKeys.profileTabKey,
-        title: "👤 Cá nhân",
-        message: "Cập nhật hồ sơ, đặt mục tiêu calo, hồ sơ sức khỏe, dự đoán calo và cài đặt.",
+        title: l.homeTourProfileTitle,
+        message: l.homeTourProfileMsg,
         align: ContentAlign.top,
       ),
     ];
@@ -2179,7 +2207,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           await Future.delayed(const Duration(milliseconds: 250));
         }
       },
-      textSkip: "Bỏ qua",
+      textSkip: l.homeTourSkip,
       textStyleSkip: const TextStyle(
         color: Colors.white,
         fontWeight: FontWeight.bold,
@@ -2245,8 +2273,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _showNotificationsBottomSheet() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -2280,14 +2309,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
             // 1) Dinh dưỡng hôm nay
             notifications.add({
-              'title': 'Dinh dưỡng hôm nay',
+              'title': l.homeNotifNutritionTitle,
               'message': intake > 0
-                  ? 'Bạn đã nạp ${intake.toInt()}/${target.toInt()} kcal hôm nay.' +
+                  ? l.homeNotifNutritionLogged(intake.toInt(), target.toInt()) +
+                      ' ' +
                       (intake < target
-                          ? ' Còn ${(target - intake).toInt()} kcal để đạt mục tiêu.'
-                          : ' Bạn đã đạt/vượt mục tiêu!')
-                  : 'Hôm nay bạn chưa ghi bữa ăn nào. Hãy dùng Nhật ký AI để bắt đầu nhé!',
-              'time': 'Hôm nay',
+                          ? l.homeNotifNutritionRemaining((target - intake).toInt())
+                          : l.homeNotifNutritionGoalMet)
+                  : l.homeNotifNutritionEmpty,
+              'time': l.homeToday,
               'icon': LucideIcons.utensilsCrossed,
               'color': Colors.orangeAccent,
             });
@@ -2296,21 +2326,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             notifications.add({
               'title': 'Google Fit',
               'message': (steps > 0 || burned > 0)
-                  ? 'Đã đồng bộ: ${steps.toInt()} bước • ${burned.toInt()} kcal đã đốt hôm nay.'
-                  : 'Chưa có dữ liệu Google Fit hôm nay. Đăng nhập bằng Google để đồng bộ số bước.',
-              'time': 'Vừa cập nhật',
+                  ? l.homeNotifFitSynced(steps.toInt(), burned.toInt())
+                  : l.homeNotifFitEmpty,
+              'time': l.homeJustUpdated,
               'icon': LucideIcons.activity,
               'color': Colors.cyan,
             });
 
             // 3) Nước uống
             notifications.add({
-              'title': 'Nước uống',
+              'title': l.homeNotifWaterTitle,
               'message': water > 0
-                  ? 'Bạn đã uống ${(water / 1000).toStringAsFixed(1)}L / ${(waterTarget / 1000).toStringAsFixed(1)}L hôm nay.' +
-                      (water < waterTarget ? ' Uống thêm để đạt mục tiêu nhé!' : ' Tuyệt vời, đã đủ nước!')
-                  : 'Bạn chưa uống nước hôm nay. Bấm +250ml trên thẻ Nước uống để ghi lại.',
-              'time': 'Hôm nay',
+                  ? l.homeNotifWaterLogged((water / 1000).toStringAsFixed(1), (waterTarget / 1000).toStringAsFixed(1)) +
+                      ' ' +
+                      (water < waterTarget ? l.homeNotifWaterDrinkMore : l.homeNotifWaterEnough)
+                  : l.homeNotifWaterEmpty,
+              'time': l.homeToday,
               'icon': LucideIcons.droplet,
               'color': Colors.blueAccent,
             });
@@ -2318,9 +2349,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // 4) Đạt mục tiêu calo (khi nạp sát mục tiêu)
             if (target > 0 && intake >= target * 0.9 && intake <= target * 1.1) {
               notifications.add({
-                'title': 'Đạt mục tiêu ngày',
-                'message': 'Xuất sắc! Lượng calo nạp hôm nay rất sát mục tiêu của bạn 🌟.',
-                'time': 'Hôm nay',
+                'title': l.homeNotifGoalMetTitle,
+                'message': l.homeNotifGoalMetMsg,
+                'time': l.homeToday,
                 'icon': LucideIcons.star,
                 'color': Colors.amber,
               });
@@ -2329,9 +2360,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // 5) Chuỗi ngày (streak) khi >= 2 ngày
             if (streak >= 2) {
               notifications.add({
-                'title': 'Giữ vững phong độ',
-                'message': 'Bạn đã ghi nhật ký ăn uống $streak ngày liên tục! Cố gắng duy trì nhé 💪.',
-                'time': 'Chuỗi ngày',
+                'title': l.homeNotifStreakTitle,
+                'message': l.homeNotifStreakMsg(streak),
+                'time': l.homeStreak,
                 'icon': LucideIcons.flame,
                 'color': Colors.redAccent,
               });
@@ -2378,7 +2409,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                               const SizedBox(width: 10),
                               Text(
-                                'Thông báo',
+                                l.homeNotifications,
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -2398,14 +2429,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 });
                                 AppToast.show(
                                   context,
-                                  message: 'Đã đánh dấu toàn bộ thông báo là đã đọc',
+                                  message: l.homeAllMarkedRead,
                                   type: AppToastType.info,
                                 );
                               },
                               icon: const Icon(LucideIcons.checkCheck, size: 16, color: Colors.purpleAccent),
-                              label: const Text(
-                                'Đọc tất cả',
-                                style: TextStyle(
+                              label: Text(
+                                l.homeMarkAllRead,
+                                style: const TextStyle(
                                   color: Colors.purpleAccent,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
@@ -2414,7 +2445,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             )
                           else
                             Text(
-                              'Đã xem hết',
+                              l.homeAllRead,
                               style: TextStyle(
                                 color: isDark ? Colors.grey[600] : Colors.grey[400],
                                 fontSize: 13,

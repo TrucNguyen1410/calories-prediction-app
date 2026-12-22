@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../l10n/app_localizations.dart';
 import '../models/workout.dart';
 import '../services/api_service.dart';
 import '../theme.dart';
@@ -132,12 +133,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF1E1F22) : const Color(0xFFF8F9FA),
       appBar: AppBar(
         title: Text(
-          "Lịch sử tập luyện",
+          l.historyTitle,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: isDark ? const Color(0xFFF2F3F5) : Colors.black,
@@ -175,7 +177,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             _applyFilterAndSearch();
                           },
                           decoration: InputDecoration(
-                            hintText: 'Tìm kiếm bài tập...',
+                            hintText: l.historySearchHint,
                             hintStyle: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey, fontSize: 13),
                             prefixIcon: Icon(LucideIcons.search, color: isDark ? const Color(0xFF949BA4) : Colors.grey, size: 20),
                             border: InputBorder.none,
@@ -190,7 +192,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       icon: LucideIcons.filter,
                       color: _filterDate != null ? AppTheme.primary : (isDark ? const Color(0xFF949BA4) : Colors.grey[600]),
                       onPressed: _pickDate,
-                      tooltip: 'Lọc theo ngày',
+                      tooltip: l.historyFilterByDate,
                     ),
                   ],
                 ),
@@ -211,7 +213,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             Icon(LucideIcons.calendar, size: 12, color: AppTheme.primary),
                             const SizedBox(width: 6),
                             Text(
-                              'Ngày: ${DateFormat('dd/MM/yyyy').format(_filterDate!)}',
+                              l.historyDateLabel(DateFormat('dd/MM/yyyy').format(_filterDate!)),
                               style: TextStyle(color: AppTheme.primary, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(width: 6),
@@ -287,7 +289,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       Icon(LucideIcons.clock, size: 12, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500]),
                                       const SizedBox(width: 4),
                                       Text(
-                                        '${w.duration} phút • $dateTimeDisplay',
+                                        l.historyDurationLine(w.duration, dateTimeDisplay),
                                         style: TextStyle(
                                           color: isDark ? const Color(0xFF949BA4) : Colors.grey[600],
                                           fontSize: 11,
@@ -336,7 +338,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              _workouts.isEmpty ? "Chưa có dữ liệu tập luyện" : "Không tìm thấy kết quả phù hợp",
+              _workouts.isEmpty ? AppLocalizations.of(context).historyEmpty : AppLocalizations.of(context).historyNoResults,
               style: TextStyle(
                 color: isDark ? const Color(0xFF949BA4) : Colors.grey,
                 fontSize: 14,

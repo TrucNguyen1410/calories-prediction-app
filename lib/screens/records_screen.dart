@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
+import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import '../providers/health_provider.dart';
 import '../utils/health_calc.dart';
@@ -15,7 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 class RecordsScreen extends ConsumerStatefulWidget {
   final String title;
 
-  const RecordsScreen({Key? key, this.title = "Hồ sơ Sức khỏe"}) : super(key: key);
+  const RecordsScreen({Key? key, this.title = ""}) : super(key: key);
 
   @override
   ConsumerState<RecordsScreen> createState() => _RecordsScreenState();
@@ -43,13 +44,13 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
     }
   }
 
-  String _classifyBMI(double bmi) {
-    if (bmi <= 0) return "Không xác định";
-    if (bmi < 18.5) return "Thiếu cân";
-    if (bmi < 23) return "Bình thường";
-    if (bmi < 25) return "Thừa cân";
-    if (bmi < 30) return "Béo phì độ I";
-    return "Béo phì độ II";
+  String _classifyBMI(AppLocalizations l, double bmi) {
+    if (bmi <= 0) return l.recordsBmiUndefined;
+    if (bmi < 18.5) return l.recordsBmiUnderweight;
+    if (bmi < 23) return l.recordsBmiNormal;
+    if (bmi < 25) return l.recordsBmiOverweight;
+    if (bmi < 30) return l.recordsBmiObeseI;
+    return l.recordsBmiObeseII;
   }
 
   Color _bmiColor(double bmi) {
@@ -62,6 +63,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final healthState = ref.watch(healthProvider);
@@ -76,7 +78,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.title),
+        title: Text(widget.title.isEmpty ? l.recordsTitle : widget.title),
         centerTitle: true,
         backgroundColor: AppTheme.primary,
         foregroundColor: Colors.white,
@@ -85,7 +87,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
         onPressed: () => _showAddWeightDialog(currentHeight),
         backgroundColor: AppTheme.primary,
         icon: const Icon(LucideIcons.plus, color: Colors.white),
-        label: const Text("Cập nhật cân nặng", style: TextStyle(color: Colors.white)),
+        label: Text(l.recordsUpdateWeight, style: const TextStyle(color: Colors.white)),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -114,6 +116,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
   }
 
   Widget _buildSummaryCard(double weight, double bmi, bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -133,10 +136,10 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("Cân nặng hiện tại", style: TextStyle(color: Colors.white70, fontSize: 13)),
+                Text(l.recordsCurrentWeight, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 6),
                 Text(
-                  weight > 0 ? "${weight.toStringAsFixed(1)} kg" : "Chưa có",
+                  weight > 0 ? "${weight.toStringAsFixed(1)} kg" : l.recordsNoData,
                   style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -147,14 +150,14 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                const Text("Chỉ số BMI", style: TextStyle(color: Colors.white70, fontSize: 13)),
+                Text(l.profileBmi, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 6),
                 Text(
                   bmi > 0 ? bmi.toStringAsFixed(1) : "--",
                   style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  _classifyBMI(bmi),
+                  _classifyBMI(l, bmi),
                   style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
                 ),
               ],
@@ -166,6 +169,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
   }
 
   Widget _buildTargetCard(HealthState state, bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     final target = state.dailyCalorieTarget;
     final goal = state.userData?['goal']?.toString() ?? 'maintain';
     final activity = state.userData?['activityLevel']?.toString() ?? 'light';
@@ -199,14 +203,14 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Mục tiêu calo nạp / ngày",
+                Text(l.recordsCalorieTarget,
                     style: TextStyle(fontSize: 12, color: theme.hintColor)),
                 const SizedBox(height: 2),
                 Text("${target.toStringAsFixed(0)} kcal",
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.primary)),
                 const SizedBox(height: 2),
                 Text(
-                  "${HealthCalc.goalLabels[goal] ?? goal} • ${HealthCalc.activityLabels[activity] ?? activity}",
+                  "${HealthCalc.goalLabelsOf(l)[goal] ?? goal} • ${HealthCalc.activityLabelsOf(l)[activity] ?? activity}",
                   style: TextStyle(fontSize: 11, color: theme.hintColor),
                 ),
               ],
@@ -218,6 +222,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
   }
 
   Widget _buildChartCard(bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     // Sắp xếp theo thời gian tăng dần để vẽ biểu đồ, lấy tối đa 12 mốc gần nhất
     final chrono = List<Map<String, dynamic>>.from(_records.reversed);
     final display = chrono.length > 12 ? chrono.sublist(chrono.length - 12) : chrono;
@@ -243,7 +248,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
             children: [
               const Icon(LucideIcons.lineChart, color: AppTheme.primary, size: 20),
               const SizedBox(width: 8),
-              Text("Xu hướng cân nặng (kg)",
+              Text(l.recordsWeightTrendKg,
                   style: TextStyle(fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black87)),
             ],
           ),
@@ -253,7 +258,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
             child: display.length < 2
                 ? Center(
                     child: Text(
-                      "Cần ít nhất 2 lần đo để hiển thị biểu đồ.",
+                      l.recordsNeedTwo,
                       style: TextStyle(color: theme.hintColor, fontSize: 13),
                     ),
                   )
@@ -347,17 +352,19 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
   }
 
   Widget _buildHistoryHeader(ThemeData theme) {
+    final l = AppLocalizations.of(context);
     return Row(
       children: [
         const Icon(LucideIcons.history, color: AppTheme.primary, size: 20),
         const SizedBox(width: 8),
-        Text("Lịch sử đo (${_records.length})",
+        Text(l.recordsHistoryCount(_records.length),
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.textTheme.bodyLarge?.color)),
       ],
     );
   }
 
   Widget _buildEmptyState(ThemeData theme) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 40),
       alignment: Alignment.center,
@@ -365,7 +372,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
         children: [
           Icon(LucideIcons.heartPulse, size: 48, color: theme.hintColor),
           const SizedBox(height: 12),
-          Text("Chưa có dữ liệu đo.\nNhấn \"Cập nhật cân nặng\" để bắt đầu theo dõi.",
+          Text(l.recordsEmpty,
               textAlign: TextAlign.center, style: TextStyle(color: theme.hintColor)),
         ],
       ),
@@ -373,6 +380,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
   }
 
   Widget _buildRecordTile(Map<String, dynamic> r, bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     final weight = (r['weight'] ?? 0).toDouble();
     final bmi = (r['bmi'] ?? 0).toDouble();
     final dt = DateTime.tryParse(r['date']?.toString() ?? '');
@@ -400,7 +408,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
         title: Text("${weight.toStringAsFixed(1)} kg",
             style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(
-          "$dateStr${bmi > 0 ? "  •  BMI ${bmi.toStringAsFixed(1)} (${_classifyBMI(bmi)})" : ""}",
+          "$dateStr${bmi > 0 ? "  •  BMI ${bmi.toStringAsFixed(1)} (${_classifyBMI(l, bmi)})" : ""}",
           style: TextStyle(fontSize: 12, color: theme.hintColor),
         ),
         trailing: AnimatedIconButton(
@@ -415,16 +423,17 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
 
   Future<void> _confirmDelete(String? id) async {
     if (id == null) return;
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text("Xóa bản ghi?"),
-        content: const Text("Bạn có chắc muốn xóa mốc đo này không?"),
+        title: Text(l.recordsDeleteTitle),
+        content: Text(l.recordsDeleteConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text("Hủy")),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text("Xóa", style: TextStyle(color: Colors.redAccent)),
+            child: Text(l.commonDelete, style: const TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -439,6 +448,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
   }
 
   Future<void> _showAddWeightDialog(double currentHeight) async {
+    final l = AppLocalizations.of(context);
     final weightController = TextEditingController();
     final heightController =
         TextEditingController(text: currentHeight > 0 ? currentHeight.toStringAsFixed(0) : '');
@@ -449,7 +459,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text("Cập nhật cân nặng"),
+          title: Text(l.recordsUpdateWeight),
           content: Form(
             key: formKey,
             child: Column(
@@ -458,11 +468,11 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
                 TextFormField(
                   controller: weightController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: "Cân nặng (kg)", prefixIcon: Icon(LucideIcons.scale)),
+                  decoration: InputDecoration(labelText: l.predictWeightKg, prefixIcon: const Icon(LucideIcons.scale)),
                   validator: (v) {
                     final d = double.tryParse(v ?? '');
-                    if (d == null) return "Nhập số hợp lệ";
-                    if (d < 20 || d > 400) return "Từ 20 đến 400 kg";
+                    if (d == null) return l.recordsEnterValidNumber;
+                    if (d < 20 || d > 400) return l.recordsWeightRange;
                     return null;
                   },
                 ),
@@ -470,11 +480,11 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
                 TextFormField(
                   controller: heightController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: "Chiều cao (cm)", prefixIcon: Icon(LucideIcons.ruler)),
+                  decoration: InputDecoration(labelText: l.predictHeightCm, prefixIcon: const Icon(LucideIcons.ruler)),
                   validator: (v) {
                     if (v == null || v.isEmpty) return null; // không bắt buộc
                     final d = double.tryParse(v);
-                    if (d == null || d < 50 || d > 260) return "Từ 50 đến 260 cm";
+                    if (d == null || d < 50 || d > 260) return l.recordsHeightRange;
                     return null;
                   },
                 ),
@@ -482,7 +492,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("Hủy")),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.commonCancel)),
             ElevatedButton(
               onPressed: saving
                   ? null
@@ -503,7 +513,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
                         if (mounted) {
                           AppToast.show(
                             context,
-                            message: "Đã lưu cân nặng!",
+                            message: l.recordsSavedWeight,
                             type: AppToastType.success,
                           );
                         }
@@ -511,7 +521,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
                         if (mounted) {
                           AppToast.show(
                             context,
-                            message: result['message'] ?? "Lỗi",
+                            message: result['message'] ?? l.recordsErrorFallback,
                             type: AppToastType.error,
                           );
                         }
@@ -519,7 +529,7 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
                     },
               child: saving
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text("Lưu"),
+                  : Text(l.commonSave),
             ),
           ],
         ),

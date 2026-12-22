@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import '../providers/auth_provider.dart';
 import '../providers/health_provider.dart';
@@ -68,14 +69,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       setState(() => _saving = false);
       AppToast.show(
         context,
-        message: result['message'] ?? 'Lỗi lưu thông tin',
+        message: result['message'] ?? AppLocalizations.of(context).onboardingSaveError,
         type: AppToastType.error,
       );
     }
   }
 
+  String _genderLabel(AppLocalizations l, String g) {
+    switch (g) {
+      case 'Nam':
+        return l.profileGenderMale;
+      case 'Nữ':
+        return l.profileGenderFemale;
+      case 'Khác':
+        return l.profileGenderOther;
+      default:
+        return g;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -95,20 +110,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     const Icon(LucideIcons.heart, color: AppTheme.primary, size: 56),
                     const SizedBox(height: 16),
                     Text(
-                      "Chào mừng đến với HealthAI!",
+                      l.onboardingWelcome,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "Cho chúng tôi biết một vài thông tin để cá nhân hóa mục tiêu calo và kế hoạch sức khỏe của bạn.",
+                      l.onboardingSubtitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(color: theme.hintColor),
                     ),
                     const SizedBox(height: 28),
 
                     // Giới tính
-                    _label("Giới tính"),
+                    _label(l.profileGender),
                     Row(
                       children: ['Nam', 'Nữ', 'Khác'].map((g) {
                         final selected = _gender == g;
@@ -116,7 +131,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: ChoiceChip(
-                              label: SizedBox(width: double.infinity, child: Text(g, textAlign: TextAlign.center)),
+                              label: SizedBox(width: double.infinity, child: Text(_genderLabel(l, g), textAlign: TextAlign.center)),
                               selected: selected,
                               onSelected: (_) => setState(() => _gender = g),
                               selectedColor: AppTheme.primary,
@@ -128,35 +143,35 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    _label("Chiều cao (cm)"),
+                    _label(l.predictHeightCm),
                     TextFormField(
                       controller: _heightController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(prefixIcon: Icon(LucideIcons.ruler), hintText: "VD: 170"),
+                      decoration: InputDecoration(prefixIcon: const Icon(LucideIcons.ruler), hintText: l.onboardingHeightHint),
                       validator: (v) {
                         final d = double.tryParse(v ?? '');
-                        if (d == null || d < 50 || d > 260) return "Nhập chiều cao 50 - 260 cm";
+                        if (d == null || d < 50 || d > 260) return l.onboardingHeightRange;
                         return null;
                       },
                     ),
                     const SizedBox(height: 16),
 
-                    _label("Cân nặng (kg)"),
+                    _label(l.predictWeightKg),
                     TextFormField(
                       controller: _weightController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(prefixIcon: Icon(LucideIcons.scale), hintText: "VD: 65"),
+                      decoration: InputDecoration(prefixIcon: const Icon(LucideIcons.scale), hintText: l.onboardingWeightHint),
                       validator: (v) {
                         final d = double.tryParse(v ?? '');
-                        if (d == null || d < 20 || d > 400) return "Nhập cân nặng 20 - 400 kg";
+                        if (d == null || d < 20 || d > 400) return l.onboardingWeightRange;
                         return null;
                       },
                     ),
                     const SizedBox(height: 16),
 
-                    _label("Mục tiêu của bạn"),
+                    _label(l.onboardingYourGoal),
                     Row(
-                      children: HealthCalc.goalLabels.entries.map((e) {
+                      children: HealthCalc.goalLabelsOf(l).entries.map((e) {
                         final selected = _goal == e.key;
                         return Expanded(
                           child: Padding(
@@ -174,11 +189,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    _label("Mức độ vận động"),
+                    _label(l.profileActivityLabel),
                     DropdownButtonFormField<String>(
                       value: _activity,
                       decoration: const InputDecoration(prefixIcon: Icon(LucideIcons.activity)),
-                      items: HealthCalc.activityLabels.entries
+                      items: HealthCalc.activityLabelsOf(l).entries
                           .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: const TextStyle(fontSize: 13))))
                           .toList(),
                       onChanged: (v) => setState(() => _activity = v ?? 'light'),
@@ -195,7 +210,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                       child: _saving
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Text("BẮT ĐẦU", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          : Text(l.onboardingStart, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),

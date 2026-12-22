@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../services/api_service.dart';
 import '../utils/responsive.dart';
@@ -40,6 +41,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildRegisterForm(BuildContext context, {double? widthFactor, double? maxWidth, required bool isMobile}) {
+    final l = AppLocalizations.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -50,14 +52,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 16),
             
             Text(
-              'Tạo tài khoản',
+              l.registerTitle,
               style: Theme.of(context).textTheme.displayMedium?.copyWith(
                 fontSize: isMobile ? 24 : 32,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Tham gia cộng đồng HealthAI ngay hôm nay',
+              l.registerSubtitle,
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -75,7 +77,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _buildTextField("Họ và tên", nameController, LucideIcons.user),
+                        _buildTextField(l.registerFullName, nameController, LucideIcons.user),
                         const SizedBox(height: 16),
 
                         _buildTextField("Email", emailController, LucideIcons.mail, keyboard: TextInputType.emailAddress),
@@ -99,25 +101,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         const SizedBox(height: 16),
 
-                        _buildPasswordField("Mật khẩu", passwordController, _hidePassword, () { setState(() => _hidePassword = !_hidePassword); }),
+                        _buildPasswordField(l.loginPassword, passwordController, _hidePassword, () { setState(() => _hidePassword = !_hidePassword); }),
                         const SizedBox(height: 16),
-                        
-                        _buildPasswordField("Nhập lại mật khẩu", confirmPasswordController, _hideConfirm, () { setState(() => _hideConfirm = !_hideConfirm); }),
+
+                        _buildPasswordField(l.registerConfirmPassword, confirmPasswordController, _hideConfirm, () { setState(() => _hideConfirm = !_hideConfirm); }),
                         const SizedBox(height: 32),
 
                         _loading 
                           ? const Center(child: CircularProgressIndicator()) 
                           : ElevatedButton(
                               onPressed: _onRegister,
-                              child: const Text('ĐĂNG KÝ'),
+                              child: Text(l.registerSubmit),
                             ),
-                        
+
                         const SizedBox(height: 16),
-                        
+
                         Center(
                           child: TextButton(
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('Đã có tài khoản? Đăng nhập ngay'),
+                            child: Text(l.registerHaveAccount),
                           ),
                         ),
                       ],
@@ -133,12 +135,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildDatePicker(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return TextFormField(
       controller: birthDateController,
       readOnly: true,
-      decoration: const InputDecoration(
-        labelText: "Ngày sinh",
-        prefixIcon: Icon(LucideIcons.calendar),
+      decoration: InputDecoration(
+        labelText: l.registerBirthDate,
+        prefixIcon: const Icon(LucideIcons.calendar),
       ),
       onTap: () async {
         DateTime? picked = await showDatePicker(
@@ -151,23 +154,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
           birthDateController.text = "${picked.day}/${picked.month}/${picked.year}";
         }
       },
-      validator: (val) => val == null || val.isEmpty ? "Vui lòng chọn ngày sinh" : null,
+      validator: (val) => val == null || val.isEmpty ? AppLocalizations.of(context).registerBirthDateRequired : null,
     );
   }
 
   Widget _buildGenderDropdown() {
+    final l = AppLocalizations.of(context);
     return DropdownButtonFormField<String>(
-      decoration: const InputDecoration(
-        labelText: "Giới tính",
-        prefixIcon: Icon(LucideIcons.users),
+      decoration: InputDecoration(
+        labelText: l.profileGender,
+        prefixIcon: const Icon(LucideIcons.users),
       ),
       value: selectedGender,
-      items: const [
-        DropdownMenuItem(value: "Nam", child: Text("Nam")),
-        DropdownMenuItem(value: "Nữ", child: Text("Nữ")),
+      items: [
+        DropdownMenuItem(value: "Nam", child: Text(l.profileGenderMale)),
+        DropdownMenuItem(value: "Nữ", child: Text(l.profileGenderFemale)),
       ],
       onChanged: (val) => setState(() => selectedGender = val),
-      validator: (val) => val == null ? "Chọn giới tính" : null,
+      validator: (val) => val == null ? l.registerGenderRequired : null,
     );
   }
 
@@ -180,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         labelText: label,
         prefixIcon: Icon(icon),
       ),
-      validator: (val) => val == null || val.isEmpty ? "Vui lòng nhập $label" : null,
+      validator: (val) => val == null || val.isEmpty ? AppLocalizations.of(context).registerFieldRequired(label) : null,
     );
   }
 
@@ -197,14 +201,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           onPressed: toggle,
         ),
       ),
-      validator: (val) => val == null || val.isEmpty ? "Vui lòng nhập $label" : null,
+      validator: (val) => val == null || val.isEmpty ? AppLocalizations.of(context).registerFieldRequired(label) : null,
     );
   }
 
   Future<void> _onRegister() async {
     if (!_formKey.currentState!.validate()) return;
     if (passwordController.text != confirmPasswordController.text) {
-      AppToast.show(context, message: "Mật khẩu nhập lại không khớp!", type: AppToastType.warning);
+      AppToast.show(context, message: AppLocalizations.of(context).registerPasswordMismatch, type: AppToastType.warning);
       return;
     }
 
@@ -221,10 +225,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _loading = false);
 
     if (result["success"] == true) {
-      AppToast.show(context, message: "Đăng ký thành công! Hãy đăng nhập.", type: AppToastType.success);
+      AppToast.show(context, message: AppLocalizations.of(context).registerSuccess, type: AppToastType.success);
       Navigator.pop(context);
     } else {
-      AppToast.show(context, message: result["message"] ?? "Lỗi không xác định", type: AppToastType.error);
+      AppToast.show(context, message: result["message"] ?? AppLocalizations.of(context).registerUnknownError, type: AppToastType.error);
     }
   }
 }

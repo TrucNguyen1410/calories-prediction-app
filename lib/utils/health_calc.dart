@@ -1,3 +1,5 @@
+import '../l10n/app_localizations.dart';
+
 /// Các hàm tính toán sức khỏe phía client — đồng bộ logic với backend (utils/health.js).
 /// Dùng để tính mục tiêu calo cá nhân hóa (TDEE) thay cho giá trị cố định 2000.
 class HealthCalc {
@@ -21,6 +23,22 @@ class HealthCalc {
     'lose': 'Giảm cân',
     'maintain': 'Giữ cân',
     'gain': 'Tăng cân',
+  };
+
+  /// Nhãn mức độ vận động đã bản địa hóa (key giữ nguyên để tra cứu/gửi API).
+  static Map<String, String> activityLabelsOf(AppLocalizations l) => {
+    'sedentary': l.activitySedentary,
+    'light': l.activityLight,
+    'moderate': l.activityModerate,
+    'active': l.activityActive,
+    'very_active': l.activityVeryActive,
+  };
+
+  /// Nhãn mục tiêu đã bản địa hóa (key giữ nguyên để tra cứu/gửi API).
+  static Map<String, String> goalLabelsOf(AppLocalizations l) => {
+    'lose': l.goalLose,
+    'maintain': l.goalMaintain,
+    'gain': l.goalGain,
   };
 
   /// Tính tuổi từ chuỗi ngày sinh (ISO). Trả về 25 nếu không xác định được.

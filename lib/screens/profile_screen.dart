@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../services/api_service.dart';
 import '../services/health_connect_service.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/locale_provider.dart';
 import '../providers/health_provider.dart';
 import 'terms_policy_screen.dart';
 import 'user_guide_screen.dart';
@@ -42,16 +44,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final authState = ref.watch(authProvider);
     final userData = authState.userData;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final themeMode = ref.watch(themeProvider);
     final isDarkEnabled = themeMode == ThemeMode.dark;
+    final currentLocale = ref.watch(localeProvider);
+    final isEnglish = currentLocale.languageCode == 'en';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Cá nhân", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l.profileTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: false,
         elevation: 0,
       ),
@@ -69,11 +74,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     children: [
                       _buildProfileHeader(userData, isDark),
                       const SizedBox(height: 24),
-                      _buildSectionTitle("Thông số sinh thể"),
+                      _buildSectionTitle(l.profileSectionBiometrics),
                       _buildBiometricDetailsCard(userData, isDark, theme),
                       const SizedBox(height: 24),
                       if (userData?['role'] == 'admin') ...[
-                        _buildSectionTitle("Quản trị"),
+                        _buildSectionTitle(l.profileSectionAdmin),
                         Container(
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
@@ -83,8 +88,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                             leading: const Icon(LucideIcons.shieldCheck, color: Colors.redAccent, size: 22),
-                            title: const Text("Trang quản trị",
-                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Colors.redAccent)),
+                            title: Text(l.profileAdminPage,
+                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Colors.redAccent)),
                             trailing: const Icon(LucideIcons.chevronRight, size: 20, color: Colors.redAccent),
                             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminScreen())),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -92,10 +97,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         const SizedBox(height: 24),
                       ],
-                      _buildSectionTitle("Sức khỏe & Mục tiêu"),
+                      _buildSectionTitle(l.profileSectionHealthGoals),
                       _buildListTile(
                         icon: LucideIcons.heartPulse,
-                        title: "Hồ sơ sức khỏe (Cân nặng & BMI)",
+                        title: l.profileHealthRecord,
                         isDark: isDark,
                         theme: theme,
                         onTap: () {
@@ -107,14 +112,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       _buildListTile(
                         icon: LucideIcons.flag,
-                        title: "Mục tiêu & Mức vận động",
+                        title: l.profileGoalsActivity,
                         isDark: isDark,
                         theme: theme,
                         onTap: () => _showGoalDialog(userData, isDark, theme),
                       ),
                       _buildListTile(
                         icon: LucideIcons.trendingUp,
-                        title: "Dự đoán calo tiêu hao (AI/ML)",
+                        title: l.profilePredict,
                         isDark: isDark,
                         theme: theme,
                         onTap: () {
@@ -125,26 +130,43 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         },
                       ),
                       const SizedBox(height: 24),
-                      _buildSectionTitle("Thiết bị & Dữ liệu"),
+                      _buildSectionTitle(l.profileSectionDevices),
                       _buildListTile(
                         icon: LucideIcons.refreshCw,
-                        title: "Đồng bộ Google Fit ngay",
+                        title: l.profileSyncGoogleFit,
                         isDark: isDark,
                         theme: theme,
                         onTap: _handleGoogleFitSync,
                       ),
                       _buildListTile(
                         icon: LucideIcons.stethoscope,
-                        title: "Kiểm tra Health Connect (dự phòng)",
+                        title: l.profileTestHealthConnect,
                         isDark: isDark,
                         theme: theme,
                         onTap: _testHealthConnect,
                       ),
                       const SizedBox(height: 24),
-                      _buildSectionTitle("Tùy chọn"),
+                      _buildSectionTitle(l.profileSectionOptions),
+                      _buildListTile(
+                        icon: LucideIcons.globe,
+                        title: l.settingsLanguage,
+                        isDark: isDark,
+                        theme: theme,
+                        trailing: _LanguageToggle(
+                          isEnglish: isEnglish,
+                          onChanged: (toEnglish) {
+                            ref.read(localeProvider.notifier).setLocale(
+                                  Locale(toEnglish ? 'en' : 'vi'),
+                                );
+                          },
+                        ),
+                        onTap: () {
+                          ref.read(localeProvider.notifier).toggleLocale();
+                        },
+                      ),
                       _buildListTile(
                         icon: LucideIcons.moon,
-                        title: "Chế độ tối (Dark Mode)",
+                        title: l.profileDarkMode,
                         isDark: isDark,
                         theme: theme,
                         trailing: Switch(
@@ -156,19 +178,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      _buildSectionTitle("Tài khoản & Bảo mật"),
+                      _buildSectionTitle(l.profileSectionAccount),
                       _buildListTile(
                         icon: LucideIcons.lock,
-                        title: "Đổi mật khẩu",
+                        title: l.profileChangePassword,
                         isDark: isDark,
                         theme: theme,
                         onTap: () => _showChangePasswordDialog(isDark, theme),
                       ),
                       const SizedBox(height: 24),
-                      _buildSectionTitle("Hỗ trợ & Thông tin"),
+                      _buildSectionTitle(l.profileSectionSupport),
                       _buildListTile(
                         icon: LucideIcons.circleHelp,
-                        title: "Hướng dẫn sử dụng",
+                        title: l.profileUserGuide,
                         isDark: isDark,
                         theme: theme,
                         onTap: () {
@@ -180,7 +202,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       _buildListTile(
                         icon: LucideIcons.fileText,
-                        title: "Điều khoản & Chính sách",
+                        title: l.profileTermsPolicy,
                         isDark: isDark,
                         theme: theme,
                         onTap: () {
@@ -192,14 +214,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       _buildListTile(
                         icon: LucideIcons.messageSquare,
-                        title: "Đóng góp ý kiến",
+                        title: l.profileFeedback,
                         isDark: isDark,
                         theme: theme,
                         onTap: () => _showFeedbackDialog(isDark, theme),
                       ),
                       _buildListTile(
                         icon: LucideIcons.info,
-                        title: "Phiên bản ứng dụng",
+                        title: l.profileAppVersion,
                         isDark: isDark,
                         theme: theme,
                         trailing: Text(
@@ -211,7 +233,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      _buildSectionTitle("Vùng nguy hiểm"),
+                      _buildSectionTitle(l.profileSectionDanger),
                       Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
@@ -221,8 +243,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         child: ListTile(
                           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                           leading: const Icon(LucideIcons.trash2, color: Colors.redAccent, size: 22),
-                          title: const Text("Xóa tài khoản",
-                              style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: Colors.redAccent)),
+                          title: Text(l.profileDeleteAccount,
+                              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: Colors.redAccent)),
                           trailing: const Icon(LucideIcons.chevronRight, size: 20, color: Colors.redAccent),
                           onTap: _showDeleteAccountDialog,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -314,10 +336,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildBiometricDetailsCard(Map<String, dynamic>? userData, bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     final height = (userData?['height'] ?? 0.0).toDouble();
     final weight = (userData?['weight'] ?? 0.0).toDouble();
     final gender = userData?['gender'] ?? 'Chưa xác định';
-    
+
     int age = 0;
     if (userData?['dob'] != null) {
       try {
@@ -329,13 +352,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final heightM = height / 100.0;
     final bmi = (height > 0 && weight > 0) ? weight / (heightM * heightM) : 0.0;
 
-    String genderText = 'Chưa xác định';
+    String genderText = l.profileGenderUndefined;
     if (gender == 'male' || gender == 'Nam') {
-      genderText = 'Nam';
+      genderText = l.profileGenderMale;
     } else if (gender == 'female' || gender == 'Nữ') {
-      genderText = 'Nữ';
+      genderText = l.profileGenderFemale;
     } else if (gender == 'other' || gender == 'Khác') {
-      genderText = 'Khác';
+      genderText = l.profileGenderOther;
     }
 
     return Container(
@@ -354,15 +377,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
       child: Column(
         children: [
-          _buildBiometricRow(LucideIcons.ruler, "Chiều cao", height > 0 ? "${height.toStringAsFixed(0)} cm" : "-- cm", isDark),
+          _buildBiometricRow(LucideIcons.ruler, l.profileHeight, height > 0 ? "${height.toStringAsFixed(0)} cm" : "-- cm", isDark),
           Divider(height: 24, color: theme.dividerColor),
-          _buildBiometricRow(LucideIcons.scale, "Cân nặng", weight > 0 ? "${weight.toStringAsFixed(1)} kg" : "-- kg", isDark),
+          _buildBiometricRow(LucideIcons.scale, l.profileWeight, weight > 0 ? "${weight.toStringAsFixed(1)} kg" : "-- kg", isDark),
           Divider(height: 24, color: theme.dividerColor),
-          _buildBiometricRow(LucideIcons.calendar, "Tuổi", age > 0 ? "$age tuổi" : "-- tuổi", isDark),
+          _buildBiometricRow(LucideIcons.calendar, l.profileAge, age > 0 ? l.profileAgeValue(age) : "--", isDark),
           Divider(height: 24, color: theme.dividerColor),
-          _buildBiometricRow(LucideIcons.users, "Giới tính", genderText, isDark),
+          _buildBiometricRow(LucideIcons.users, l.profileGender, genderText, isDark),
           Divider(height: 24, color: theme.dividerColor),
-          _buildBiometricRow(LucideIcons.heart, "Chỉ số BMI", bmi > 0 ? bmi.toStringAsFixed(1) : "--", isDark, valueColor: Colors.blueAccent),
+          _buildBiometricRow(LucideIcons.heart, l.profileBmi, bmi > 0 ? bmi.toStringAsFixed(1) : "--", isDark, valueColor: Colors.blueAccent),
         ],
       ),
     );
@@ -452,6 +475,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Widget _buildLogoutButton(ThemeData theme) {
+    final l = AppLocalizations.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
@@ -461,8 +485,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
         leading: const Icon(LucideIcons.logOut, color: Colors.redAccent, size: 22),
-        title: const Text("Đăng xuất",
-            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: Colors.redAccent)),
+        title: Text(l.profileLogout,
+            style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: Colors.redAccent)),
         trailing: const Icon(LucideIcons.chevronRight, size: 20, color: Colors.redAccent),
         onTap: () async {
           await ref.read(authProvider.notifier).logout();
@@ -476,6 +500,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   // chuỗi base64 data URL — cùng cách app đã xử lý ảnh món ăn, để lưu thẳng
   // vào User.avatarUrl mà không cần thêm hạ tầng lưu file riêng.
   Future<void> _pickAvatarImage(BuildContext sheetContext, void Function(String) onPicked) async {
+    final l = AppLocalizations.of(sheetContext);
     final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
     await showModalBottomSheet(
       context: sheetContext,
@@ -487,15 +512,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Ảnh đại diện',
+            Text(l.profileAvatarTitle,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
             const SizedBox(height: 6),
-            Text('Chọn cách bạn muốn thêm ảnh đại diện',
+            Text(l.profileAvatarSubtitle,
                 style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500])),
             const SizedBox(height: 20),
             _buildAvatarSourceOption(
               icon: LucideIcons.camera,
-              label: 'Chụp ảnh mới',
+              label: l.profileAvatarTakePhoto,
               isDark: isDark,
               onTap: () async {
                 Navigator.pop(bottomSheetCtx);
@@ -505,7 +530,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const SizedBox(height: 12),
             _buildAvatarSourceOption(
               icon: LucideIcons.image,
-              label: 'Chọn ảnh từ thư viện',
+              label: l.profileAvatarFromGallery,
               isDark: isDark,
               onTap: () async {
                 Navigator.pop(bottomSheetCtx);
@@ -533,7 +558,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       onPicked('data:$mime;base64,${base64Encode(bytes)}');
     } catch (e) {
       if (mounted) {
-        AppToast.show(ctx, message: 'Lỗi chọn ảnh: $e', type: AppToastType.error);
+        AppToast.show(ctx, message: AppLocalizations.of(ctx).profileAvatarPickError(e), type: AppToastType.error);
       }
     }
   }
@@ -572,6 +597,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _showEditProfileDialog(Map<String, dynamic>? userData, bool isDark) {
+    final l = AppLocalizations.of(context);
     final height = (userData?['height'] ?? 0.0).toDouble();
     final weight = (userData?['weight'] ?? 0.0).toDouble();
     final gender = userData?['gender'] ?? 'Nam';
@@ -620,7 +646,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Chỉnh sửa hồ sơ',
+                l.profileEditTitle,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -666,9 +692,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               TextField(
                 controller: nameController,
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                decoration: const InputDecoration(
-                  labelText: 'Tên hiển thị',
-                  prefixIcon: Icon(LucideIcons.idCard, color: AppTheme.primary),
+                decoration: InputDecoration(
+                  labelText: l.profileFieldDisplayName,
+                  prefixIcon: const Icon(LucideIcons.idCard, color: AppTheme.primary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -676,9 +702,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 controller: heightController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                decoration: const InputDecoration(
-                  labelText: 'Chiều cao (cm)',
-                  prefixIcon: Icon(LucideIcons.ruler, color: AppTheme.primary),
+                decoration: InputDecoration(
+                  labelText: l.profileFieldHeightCm,
+                  prefixIcon: const Icon(LucideIcons.ruler, color: AppTheme.primary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -686,9 +712,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 controller: weightController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                decoration: const InputDecoration(
-                  labelText: 'Cân nặng (kg)',
-                  prefixIcon: Icon(LucideIcons.scale, color: AppTheme.primary),
+                decoration: InputDecoration(
+                  labelText: l.profileFieldWeightKg,
+                  prefixIcon: const Icon(LucideIcons.scale, color: AppTheme.primary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -696,9 +722,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 controller: ageController,
                 keyboardType: TextInputType.number,
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                decoration: const InputDecoration(
-                  labelText: 'Tuổi',
-                  prefixIcon: Icon(LucideIcons.calendar, color: AppTheme.primary),
+                decoration: InputDecoration(
+                  labelText: l.profileFieldAge,
+                  prefixIcon: const Icon(LucideIcons.calendar, color: AppTheme.primary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -706,19 +732,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 value: selectedGender,
                 dropdownColor: Theme.of(context).cardColor,
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                items: const [
-                  DropdownMenuItem(value: 'Nam', child: Text('Nam')),
-                  DropdownMenuItem(value: 'Nữ', child: Text('Nữ')),
-                  DropdownMenuItem(value: 'Khác', child: Text('Khác')),
+                items: [
+                  DropdownMenuItem(value: 'Nam', child: Text(l.profileGenderMale)),
+                  DropdownMenuItem(value: 'Nữ', child: Text(l.profileGenderFemale)),
+                  DropdownMenuItem(value: 'Khác', child: Text(l.profileGenderOther)),
                 ],
                 onChanged: (val) {
                   if (val != null) {
                     setDialogState(() => selectedGender = val);
                   }
                 },
-                decoration: const InputDecoration(
-                  labelText: 'Giới tính',
-                  prefixIcon: Icon(LucideIcons.users, color: AppTheme.primary),
+                decoration: InputDecoration(
+                  labelText: l.profileGender,
+                  prefixIcon: const Icon(LucideIcons.users, color: AppTheme.primary),
                 ),
               ),
               const SizedBox(height: 24),
@@ -735,7 +761,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         if (name.length < 2) {
                           AppToast.show(
                             context,
-                            message: 'Tên phải có ít nhất 2 ký tự',
+                            message: l.profileValidateName,
                             type: AppToastType.warning,
                           );
                           return;
@@ -743,7 +769,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         if (h <= 0 || w <= 0 || ageVal <= 0) {
                           AppToast.show(
                             context,
-                            message: 'Chiều cao, cân nặng và tuổi phải lớn hơn 0',
+                            message: l.profileValidateBody,
                             type: AppToastType.warning,
                           );
                           return;
@@ -767,20 +793,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           Navigator.pop(context);
                           AppToast.show(
                             context,
-                            message: 'Hồ sơ đã được cập nhật thành công!',
+                            message: l.profileUpdateSuccess,
                             type: AppToastType.success,
                           );
                         } else {
                           AppToast.show(
                             context,
-                            message: 'Cập nhật thất bại: ${res['message'] ?? 'Không rõ'}',
+                            message: l.profileUpdateFailed(res['message'] ?? l.commonUnknown),
                             type: AppToastType.error,
                           );
                         }
                       },
                 child: isSaving
                     ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Lưu thông tin', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    : Text(l.profileSaveInfo, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
               ),
             ],
           ),
@@ -791,6 +817,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   // --- Đồng bộ Google Fit thật (báo kết quả trung thực) ---
   Future<void> _handleGoogleFitSync() async {
+    final l = AppLocalizations.of(context);
     final userData = ref.read(authProvider).userData;
     final userId = (userData?['id'] ?? userData?['_id'] ?? '').toString();
     if (userId.isEmpty) return;
@@ -810,7 +837,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final cal = (data['caloriesBurned'] ?? 0);
       AppToast.show(
         context,
-        message: 'Đồng bộ Google Fit: $steps bước • ${(cal as num).toStringAsFixed(0)} kcal',
+        message: l.profileSyncGoogleFitResult(steps, (cal as num).toStringAsFixed(0)),
         type: AppToastType.success,
       );
     } catch (e) {
@@ -830,7 +857,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           final data = result['data'] ?? {};
           AppToast.show(
             context,
-            message: 'Đồng bộ qua Health Connect: ${data['steps'] ?? 0} bước • ${((data['caloriesBurned'] ?? 0) as num).toStringAsFixed(0)} kcal',
+            message: l.profileSyncHealthConnectResult(data['steps'] ?? 0, ((data['caloriesBurned'] ?? 0) as num).toStringAsFixed(0)),
             type: AppToastType.success,
           );
           return;
@@ -847,6 +874,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _showGoogleFitExpiredDialog() {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     showDialog(
@@ -862,19 +890,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: const Icon(LucideIcons.alertTriangle, color: Colors.orange, size: 20),
             ),
             const SizedBox(width: 12),
-            const Expanded(child: Text('Phiên Google Fit hết hạn', style: TextStyle(fontSize: 16))),
+            Expanded(child: Text(l.profileGoogleFitExpiredTitle, style: const TextStyle(fontSize: 16))),
           ],
         ),
-        content: const Text('Phiên đăng nhập Google Fit đã hết hạn hoặc chưa được cấp quyền. Đăng nhập lại để tiếp tục đồng bộ bước chân & calo.'),
+        content: Text(l.profileGoogleFitExpiredContent),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Để sau')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.profileLater)),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary, foregroundColor: Colors.white),
             onPressed: () {
               Navigator.pop(ctx);
               _reloginGoogleFit();
             },
-            child: const Text('Đăng nhập lại'),
+            child: Text(l.profileSignInAgain),
           ),
         ],
       ),
@@ -883,6 +911,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   // --- Đăng nhập lại Google để lấy token mới rồi đồng bộ lại ---
   Future<void> _reloginGoogleFit() async {
+    final l = AppLocalizations.of(context);
     try {
       showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator()));
       // Đăng xuất phiên Google cũ để buộc chọn tài khoản & cấp token mới
@@ -908,7 +937,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final data = result['data'] ?? {};
       AppToast.show(
         context,
-        message: 'Đã kết nối lại Google Fit: ${data['steps'] ?? 0} bước • ${((data['caloriesBurned'] ?? 0) as num).toStringAsFixed(0)} kcal',
+        message: l.profileReconnectGoogleFitResult(data['steps'] ?? 0, ((data['caloriesBurned'] ?? 0) as num).toStringAsFixed(0)),
         type: AppToastType.success,
       );
     } catch (e) {
@@ -916,7 +945,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       Navigator.pop(context);
       AppToast.show(
         context,
-        message: 'Đăng nhập lại thất bại: $e',
+        message: l.profileReloginFailed(e),
         type: AppToastType.error,
       );
     }
@@ -927,6 +956,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   // minh trên máy thật xem đường dự phòng có đọc được dữ liệu không, và nếu không
   // thì biết chính xác đang vướng ở bước nào.
   Future<void> _testHealthConnect() async {
+    final l = AppLocalizations.of(context);
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -948,16 +978,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               color: diag.success ? Colors.green : Colors.orange,
             ),
             const SizedBox(width: 10),
-            const Expanded(child: Text('Kiểm tra Health Connect')),
+            Expanded(child: Text(l.profileHealthConnectTitle)),
           ],
         ),
         content: Text(
           diag.success
-              ? 'Đọc thành công!\n\nBước chân hôm nay: ${diag.steps}\nCalo tiêu hao: ${diag.caloriesBurned?.toStringAsFixed(0)} kcal\n\n(Đây là dữ liệu thật lấy từ Health Connect/HealthKit trên máy bạn — không liên quan gì tới Google Fit.)'
-              : (diag.errorMessage ?? 'Không đọc được dữ liệu, không rõ lý do.'),
+              ? l.profileHealthConnectSuccess(diag.steps ?? 0, diag.caloriesBurned?.toStringAsFixed(0) ?? '0')
+              : (diag.errorMessage ?? l.profileHealthConnectFailFallback),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đóng')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.commonClose)),
         ],
       ),
     );
@@ -965,6 +995,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   // --- Đặt mục tiêu & mức vận động ---
   void _showGoalDialog(Map<String, dynamic>? userData, bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     String goal = userData?['goal']?.toString() ?? 'maintain';
     String activity = userData?['activityLevel']?.toString() ?? 'light';
     final goalWeightController = TextEditingController(
@@ -984,16 +1015,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Mục tiêu & Mức vận động',
+              Text(l.profileGoalTitle,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
               const SizedBox(height: 8),
-              Text('Dùng để tính mục tiêu calo nạp mỗi ngày của bạn.', style: TextStyle(color: theme.hintColor, fontSize: 13)),
+              Text(l.profileGoalSubtitle, style: TextStyle(color: theme.hintColor, fontSize: 13)),
               const SizedBox(height: 20),
-              Text('Mục tiêu', style: TextStyle(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
+              Text(l.profileGoalLabel, style: TextStyle(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
-                children: HealthCalc.goalLabels.entries.map((e) {
+                children: HealthCalc.goalLabelsOf(l).entries.map((e) {
                   return ChoiceChip(
                     label: Text(e.value),
                     selected: goal == e.key,
@@ -1004,29 +1035,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 }).toList(),
               ),
               const SizedBox(height: 20),
-              Text('Mức độ vận động', style: TextStyle(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
+              Text(l.profileActivityLabel, style: TextStyle(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: activity,
                 dropdownColor: theme.cardColor,
                 isExpanded: true,
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                items: HealthCalc.activityLabels.entries
+                items: HealthCalc.activityLabelsOf(l).entries
                     .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, style: const TextStyle(fontSize: 13))))
                     .toList(),
                 onChanged: (v) => setDialogState(() => activity = v ?? 'light'),
                 decoration: const InputDecoration(prefixIcon: Icon(LucideIcons.activity, color: AppTheme.primary)),
               ),
               const SizedBox(height: 20),
-              Text('Cân nặng mục tiêu (kg)', style: TextStyle(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
+              Text(l.profileGoalWeightLabel, style: TextStyle(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
               const SizedBox(height: 4),
-              Text('Để tính % tiến độ ở biểu đồ Thống kê. Bỏ trống nếu chưa muốn đặt.', style: TextStyle(color: theme.hintColor, fontSize: 12)),
+              Text(l.profileGoalWeightHint2, style: TextStyle(color: theme.hintColor, fontSize: 12)),
               const SizedBox(height: 8),
               TextField(
                 controller: goalWeightController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                decoration: const InputDecoration(prefixIcon: Icon(LucideIcons.target, color: AppTheme.primary), hintText: 'Ví dụ: 60'),
+                decoration: InputDecoration(prefixIcon: const Icon(LucideIcons.target, color: AppTheme.primary), hintText: l.profileGoalWeightHintExample),
               ),
               const SizedBox(height: 24),
               PurpleGradientButton(
@@ -1048,13 +1079,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         Navigator.pop(context);
                         AppToast.show(
                           context,
-                          message: res['success'] == true ? 'Đã cập nhật mục tiêu!' : (res['message'] ?? 'Lỗi'),
+                          message: res['success'] == true ? l.profileGoalUpdated : (res['message'] ?? l.profileGoalErrorFallback),
                           type: res['success'] == true ? AppToastType.success : AppToastType.error,
                         );
                       },
                 child: isSaving
                     ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Lưu mục tiêu', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    : Text(l.profileSaveGoal, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
               ),
             ],
           ),
@@ -1065,18 +1096,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   // --- Xóa tài khoản (2 bước xác nhận) ---
   Future<void> _showDeleteAccountDialog() async {
+    final l = AppLocalizations.of(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Xóa tài khoản?'),
-        content: const Text(
-          'Toàn bộ dữ liệu của bạn (bữa ăn, hoạt động, chỉ số, hội thoại AI) sẽ bị xóa vĩnh viễn và KHÔNG THỂ khôi phục. Bạn có chắc chắn?',
-        ),
+        title: Text(l.profileDeleteTitle),
+        content: Text(l.profileDeleteContent),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Hủy')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xóa vĩnh viễn', style: TextStyle(color: Colors.redAccent)),
+            child: Text(l.profileDeletePermanently, style: const TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -1092,13 +1122,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } else {
       AppToast.show(
         context,
-        message: res['message'] ?? 'Xóa thất bại',
+        message: res['message'] ?? l.profileDeleteFailed,
         type: AppToastType.error,
       );
     }
   }
 
   void _showChangePasswordDialog(bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     final oldPasswordController = TextEditingController();
     final newPasswordController = TextEditingController();
     bool isSaving = false;
@@ -1121,7 +1152,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Đổi mật khẩu bảo mật',
+                l.profileChangePwTitle,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -1133,9 +1164,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 controller: oldPasswordController,
                 obscureText: true,
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                decoration: const InputDecoration(
-                  labelText: 'Mật khẩu hiện tại',
-                  prefixIcon: Icon(LucideIcons.lock, color: AppTheme.primary),
+                decoration: InputDecoration(
+                  labelText: l.profileCurrentPassword,
+                  prefixIcon: const Icon(LucideIcons.lock, color: AppTheme.primary),
                 ),
               ),
               const SizedBox(height: 16),
@@ -1143,9 +1174,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 controller: newPasswordController,
                 obscureText: true,
                 style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
-                decoration: const InputDecoration(
-                  labelText: 'Mật khẩu mới',
-                  prefixIcon: Icon(LucideIcons.keyRound, color: AppTheme.primary),
+                decoration: InputDecoration(
+                  labelText: l.profileNewPassword,
+                  prefixIcon: const Icon(LucideIcons.keyRound, color: AppTheme.primary),
                 ),
               ),
               const SizedBox(height: 24),
@@ -1160,7 +1191,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         if (oldP.isEmpty || newP.isEmpty) {
                           AppToast.show(
                             context,
-                            message: 'Vui lòng nhập đầy đủ mật khẩu cũ và mới',
+                            message: l.profilePwValidateEmpty,
                             type: AppToastType.warning,
                           );
                           return;
@@ -1183,13 +1214,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             Navigator.pop(context);
                             AppToast.show(
                               context,
-                              message: 'Đổi mật khẩu thành công!',
+                              message: l.profileChangePwSuccess,
                               type: AppToastType.success,
                             );
                           } else {
                             AppToast.show(
                               context,
-                              message: 'Đổi mật khẩu thất bại: ${res['message'] ?? 'Không rõ'}',
+                              message: l.profileChangePwFailed(res['message'] ?? l.commonUnknown),
                               type: AppToastType.error,
                             );
                           }
@@ -1197,14 +1228,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           setDialogState(() => isSaving = false);
                           AppToast.show(
                             context,
-                            message: 'Lỗi kết nối: $e',
+                            message: l.profileConnectionError(e),
                             type: AppToastType.error,
                           );
                         }
                       },
                 child: isSaving
                     ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Đổi mật khẩu', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                    : Text(l.profileChangePassword, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
               ),
             ],
           ),
@@ -1214,6 +1245,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   void _showFeedbackDialog(bool isDark, ThemeData theme) {
+    final l = AppLocalizations.of(context);
     final feedbackController = TextEditingController();
     bool isSaving = false;
 
@@ -1264,7 +1296,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Đóng góp ý kiến',
+                          l.profileFeedbackTitle,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -1276,7 +1308,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Ý kiến đóng góp của bạn sẽ giúp chúng tôi cải thiện HealthAI tốt hơn mỗi ngày.',
+                    l.profileFeedbackSubtitle,
                     style: TextStyle(
                       fontSize: 13,
                       color: isDark ? const Color(0xFF949BA4) : Colors.grey[600],
@@ -1288,7 +1320,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     maxLines: 4,
                     style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
                     decoration: InputDecoration(
-                      hintText: 'Nội dung phản hồi...',
+                      hintText: l.profileFeedbackHint,
                       hintStyle: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500]),
                       filled: true,
                       fillColor: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
@@ -1306,7 +1338,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             if (text.isEmpty) {
                               AppToast.show(
                                 context,
-                                message: 'Vui lòng nhập nội dung góp ý',
+                                message: l.profileFeedbackValidateEmpty,
                                 type: AppToastType.warning,
                               );
                               return;
@@ -1322,13 +1354,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               if (res['success'] == true) {
                                 AppToast.show(
                                   context,
-                                  message: res['message'] ?? 'Cảm ơn bạn đã đóng góp ý kiến! Phản hồi đã được ghi nhận.',
+                                  message: res['message'] ?? l.profileFeedbackThanks,
                                   type: AppToastType.success,
                                 );
                               } else {
                                 AppToast.show(
                                   context,
-                                  message: 'Gửi phản hồi thất bại: ${res['message'] ?? 'Không rõ lý do'}',
+                                  message: l.profileFeedbackFailed(res['message'] ?? l.commonUnknownReason),
                                   type: AppToastType.error,
                                 );
                               }
@@ -1336,11 +1368,61 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           },
                     child: isSaving
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('Gửi phản hồi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                        : Text(l.profileFeedbackSubmit, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Nút chuyển ngôn ngữ nhanh VI | EN (segmented control nhỏ) đặt ở mục Cá nhân.
+class _LanguageToggle extends StatelessWidget {
+  final bool isEnglish;
+  final ValueChanged<bool> onChanged;
+
+  const _LanguageToggle({required this.isEnglish, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _segment(context, label: 'VI', selected: !isEnglish, onTap: () => onChanged(false), isDark: isDark),
+          _segment(context, label: 'EN', selected: isEnglish, onTap: () => onChanged(true), isDark: isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _segment(BuildContext context,
+      {required String label, required bool selected, required VoidCallback onTap, required bool isDark}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: selected ? Colors.white : (isDark ? const Color(0xFF949BA4) : Colors.grey[600]),
           ),
         ),
       ),

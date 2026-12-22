@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/animated_icon_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,31 +8,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 class TermsPolicyScreen extends StatelessWidget {
   const TermsPolicyScreen({super.key});
 
-  static const _sections = [
-    (
-      'Mục đích sử dụng và Miễn trừ trách nhiệm y tế',
-      'HealthAI cung cấp thông tin thống kê, theo dõi calo và phân tích thói quen luyện tập. Chúng tôi không cung cấp lời khuyên y tế chuyên nghiệp. Vui lòng tham khảo ý kiến bác sĩ trước khi thay đổi chế độ dinh dưỡng hoặc tập luyện.',
-    ),
-    (
-      'Thu thập và Xử lý Dữ liệu',
-      'Ứng dụng thu thập thông tin về chiều cao, cân nặng, giới tính và tuổi của bạn để cá nhân hóa chỉ số BMI và mức năng lượng tiêu hao. Dữ liệu tập luyện được nhập thủ công hoặc đồng bộ hóa trực tiếp qua Google Fit API.',
-    ),
-    (
-      'Cam kết Bảo mật của bên thứ 3 (Google API Services)',
-      'Thông tin truy cập Google Fit tuân thủ hoàn toàn Chính sách dữ liệu người dùng của Google API Services. Chúng tôi không chia sẻ dữ liệu sức khỏe của bạn cho bất kỳ bên thứ ba nào ngoại trừ việc xử lý cục bộ trên thiết bị và máy chủ bảo mật của ứng dụng.',
-    ),
-    (
-      'Quyền kiểm soát của Người dùng',
-      'Bạn có quyền ngắt kết nối Google Fit, sửa đổi hoặc xóa hoàn toàn thông tin cá nhân của mình bất kỳ lúc nào thông qua cài đặt ứng dụng.',
-    ),
-    (
-      'Liên hệ & Đóng góp ý kiến',
-      'Mọi phản hồi xin gửi về email hỗ trợ: support@healthai.vn hoặc qua mục Đóng góp ý kiến trong ứng dụng.',
-    ),
-  ];
+  List<(String, String)> _sections(AppLocalizations l) => [
+        (l.termsSection1Title, l.termsSection1Body),
+        (l.termsSection2Title, l.termsSection2Body),
+        (l.termsSection3Title, l.termsSection3Body),
+        (l.termsSection4Title, l.termsSection4Body),
+        (l.termsSection5Title, l.termsSection5Body),
+      ];
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final sections = _sections(l);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -43,7 +31,7 @@ class TermsPolicyScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
-        title: const Text('Điều khoản & Chính sách', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l.profileTermsPolicy, style: const TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         // App bar "liquid glass": trong suốt + blur, lộ mờ nội dung cuộn phía
@@ -88,12 +76,12 @@ class TermsPolicyScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Điều khoản sử dụng & Chính sách bảo mật',
+                          l.termsHeaderTitle,
                           style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold, color: textColor, letterSpacing: -0.2),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Cập nhật lần cuối: Tháng 5/2026',
+                          l.termsLastUpdated,
                           style: TextStyle(fontSize: 12.5, color: subTextColor),
                         ),
                       ],
@@ -102,11 +90,11 @@ class TermsPolicyScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              for (int i = 0; i < _sections.length; i++)
+              for (int i = 0; i < sections.length; i++)
                 _buildSection(
                   index: i + 1,
-                  title: _sections[i].$1,
-                  content: _sections[i].$2,
+                  title: sections[i].$1,
+                  content: sections[i].$2,
                   cardColor: cardColor,
                   textColor: textColor,
                   isDark: isDark,
@@ -114,7 +102,7 @@ class TermsPolicyScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Center(
                 child: Text(
-                  'Cảm ơn bạn đã tin dùng HealthAI!',
+                  l.termsThankYou,
                   style: TextStyle(
                     fontSize: 13,
                     color: subTextColor,

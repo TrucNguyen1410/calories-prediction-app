@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '../l10n/app_localizations.dart';
 import '../services/api_service.dart';
 import '../theme.dart';
 import '../utils/responsive.dart';
@@ -78,7 +79,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       print('Google Sign-In Error Detail: $error');
       AppToast.show(
         context,
-        message: "Lỗi đăng nhập Google: $error. Hãy kiểm tra ClientID và Origin URL.",
+        message: AppLocalizations.of(context).loginGoogleError(error),
         type: AppToastType.error,
       );
     }
@@ -113,6 +114,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _buildLoginCard(BuildContext context, {double? maxWidth, required bool isMobile}) {
+    final l = AppLocalizations.of(context);
     return Container(
       constraints: maxWidth != null ? BoxConstraints(maxWidth: maxWidth) : null,
       decoration: BoxDecoration(
@@ -143,7 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 16),
             _buildTextField(
               controller: _passwordController,
-              label: 'Mật khẩu',
+              label: l.loginPassword,
               icon: LucideIcons.lock,
               isPassword: true,
               obscureText: _obscurePassword,
@@ -153,7 +155,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _showForgotPasswordDialog,
-                child: const Text('Quên mật khẩu?', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w600)),
+                child: Text(l.loginForgotPassword, style: const TextStyle(color: AppTheme.primary, fontWeight: FontWeight.w600)),
               ),
             ),
             const SizedBox(height: 12),
@@ -170,15 +172,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           onPressed: _login,
-                          child: const Text('ĐĂNG NHẬP', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                          child: Text(l.loginSignIn, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Row(
+                      Row(
                         children: [
-                          Expanded(child: Divider()),
-                          Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: Text('hoặc', style: TextStyle(color: Colors.grey, fontSize: 12))),
-                          Expanded(child: Divider()),
+                          const Expanded(child: Divider()),
+                          Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(l.loginOr, style: const TextStyle(color: Colors.grey, fontSize: 12))),
+                          const Expanded(child: Divider()),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -193,15 +195,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                           ),
                           onPressed: _handleGoogleSignIn,
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              FaIcon(FontAwesomeIcons.google, color: Colors.red, size: 20),
-                              SizedBox(width: 12),
+                              const FaIcon(FontAwesomeIcons.google, color: Colors.red, size: 20),
+                              const SizedBox(width: 12),
                               Flexible(
                                 child: Text(
-                                  'Tiếp tục bằng Google',
-                                  style: TextStyle(
+                                  l.loginContinueGoogle,
+                                  style: const TextStyle(
                                     color: Colors.black87,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
@@ -219,10 +221,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('Bạn mới sử dụng?', style: TextStyle(color: Colors.grey[600])),
+                Text(l.loginNewUser, style: TextStyle(color: Colors.grey[600])),
                 TextButton(
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                  child: const Text('Đăng ký ngay', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primary)),
+                  child: Text(l.loginRegisterNow, style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.primary)),
                 ),
               ],
             ),
@@ -281,20 +283,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final newPassController = TextEditingController();
     bool otpSent = false;
     bool busy = false;
+    final l = AppLocalizations.of(context);
 
     await showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text(otpSent ? 'Đặt lại mật khẩu' : 'Quên mật khẩu'),
+          title: Text(otpSent ? l.loginResetPwTitle : l.loginForgotPwTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!otpSent) ...[
-                  const Text('Nhập email tài khoản, chúng tôi sẽ gửi mã OTP để đặt lại mật khẩu.',
-                      style: TextStyle(fontSize: 13)),
+                  Text(l.loginForgotPwDesc,
+                      style: const TextStyle(fontSize: 13)),
                   const SizedBox(height: 16),
                   TextField(
                     controller: emailController,
@@ -302,26 +305,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(LucideIcons.mail)),
                   ),
                 ] else ...[
-                  Text('Nhập mã OTP đã gửi tới ${emailController.text} và mật khẩu mới.',
+                  Text(l.loginOtpSentDesc(emailController.text),
                       style: const TextStyle(fontSize: 13)),
                   const SizedBox(height: 16),
                   TextField(
                     controller: otpController,
                     keyboardType: TextInputType.number,
                     maxLength: 6,
-                    decoration: const InputDecoration(labelText: 'Mã OTP (6 số)', prefixIcon: Icon(LucideIcons.hash)),
+                    decoration: InputDecoration(labelText: l.loginOtpLabel, prefixIcon: const Icon(LucideIcons.hash)),
                   ),
                   TextField(
                     controller: newPassController,
                     obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Mật khẩu mới', prefixIcon: Icon(LucideIcons.lock)),
+                    decoration: InputDecoration(labelText: l.loginNewPassword, prefixIcon: const Icon(LucideIcons.lock)),
                   ),
                 ],
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đóng')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.commonClose)),
             ElevatedButton(
               onPressed: busy
                   ? null
@@ -361,7 +364,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     },
               child: busy
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(otpSent ? 'Đặt lại' : 'Gửi OTP'),
+                  : Text(otpSent ? l.loginReset : l.loginSendOtp),
             ),
           ],
         ),
@@ -379,7 +382,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (response["success"] == true) {
       // Riverpod automatically handles switching home to MainScreen, no Navigator.push needed!
     } else {
-      AppToast.show(context, message: response["message"] ?? "Lỗi đăng nhập", type: AppToastType.error);
+      AppToast.show(context, message: response["message"] ?? AppLocalizations.of(context).loginLoginError, type: AppToastType.error);
     }
   }
 }

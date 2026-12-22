@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/animated_icon_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../l10n/app_localizations.dart';
 
 /// Trang Quản trị — chỉ tài khoản role='admin' truy cập (đã chặn ở cả backend).
 class AdminScreen extends StatefulWidget {
@@ -47,22 +48,23 @@ class _AdminScreenState extends State<AdminScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context);
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Trang quản trị'),
+          title: Text(l.adminTitle),
           backgroundColor: AppTheme.primary,
           foregroundColor: Colors.white,
           actions: [AnimatedIconButton(icon: LucideIcons.refreshCw, onPressed: _load)],
-          bottom: const TabBar(
+          bottom: TabBar(
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
             tabs: [
-              Tab(text: 'Tổng quan'),
-              Tab(text: 'Người dùng'),
-              Tab(text: 'Phản hồi'),
+              Tab(text: l.adminTabOverview),
+              Tab(text: l.adminTabUsers),
+              Tab(text: l.adminTabFeedback),
             ],
           ),
         ),
@@ -111,6 +113,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
   // Header hero: tổng người dùng + đăng ký mới
   Widget _buildHeroHeader(ThemeData theme) {
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -128,7 +131,7 @@ class _AdminScreenState extends State<AdminScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Tổng người dùng', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                Text(l.adminTotalUsers, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 6),
                 Text('${_n('totalUsers')}',
                     style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.bold, height: 1)),
@@ -136,7 +139,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
-                  child: Text('+${_n('newUsers')} người dùng mới trong 7 ngày',
+                  child: Text(l.adminNewUsersIn7Days(_n('newUsers')),
                       style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w500)),
                 ),
               ],
@@ -154,11 +157,12 @@ class _AdminScreenState extends State<AdminScreen> {
 
   Widget _buildKpiGrid(ThemeData theme) {
     final isDark = theme.brightness == Brightness.dark;
+    final l = AppLocalizations.of(context);
     final tiles = [
-      ['Bữa ăn', _n('totalMeals'), LucideIcons.utensilsCrossed, const Color(0xFFF59E0B)],
-      ['Buổi tập', _n('totalWorkouts'), LucideIcons.dumbbell, const Color(0xFF10B981)],
-      ['Phiên chat AI', _n('totalSessions'), LucideIcons.messageCircle, const Color(0xFF6366F1)],
-      ['Phản hồi', _n('totalFeedback'), LucideIcons.messageSquare, const Color(0xFF06B6D4)],
+      [l.adminMeals, _n('totalMeals'), LucideIcons.utensilsCrossed, const Color(0xFFF59E0B)],
+      [l.adminWorkouts, _n('totalWorkouts'), LucideIcons.dumbbell, const Color(0xFF10B981)],
+      [l.adminAiSessions, _n('totalSessions'), LucideIcons.messageCircle, const Color(0xFF6366F1)],
+      [l.adminFeedback, _n('totalFeedback'), LucideIcons.messageSquare, const Color(0xFF06B6D4)],
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -214,7 +218,8 @@ class _AdminScreenState extends State<AdminScreen> {
   // Biểu đồ cột 1 tông màu: khối lượng nội dung trong hệ thống
   Widget _buildContentChart(ThemeData theme) {
     final isDark = theme.brightness == Brightness.dark;
-    final labels = ['Bữa ăn', 'Buổi tập', 'Phiên AI', 'Phản hồi'];
+    final l = AppLocalizations.of(context);
+    final labels = [l.adminMeals, l.adminWorkouts, l.adminChartAiSessions, l.adminFeedback];
     final values = [_n('totalMeals'), _n('totalWorkouts'), _n('totalSessions'), _n('totalFeedback')];
     final maxV = (values.isEmpty ? 0 : values.reduce((a, b) => a > b ? a : b)).toDouble();
     final maxY = (maxV < 5 ? 5 : maxV) * 1.25;
@@ -241,7 +246,7 @@ class _AdminScreenState extends State<AdminScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Khối lượng dữ liệu trong hệ thống',
+          Text(l.adminDataVolume,
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: theme.textTheme.bodyLarge?.color)),
           const SizedBox(height: 20),
           SizedBox(
@@ -311,7 +316,8 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Widget _buildUsersTab(ThemeData theme) {
-    if (_users.isEmpty) return Center(child: Text('Chưa có người dùng', style: TextStyle(color: theme.hintColor)));
+    final l = AppLocalizations.of(context);
+    if (_users.isEmpty) return Center(child: Text(l.adminNoUsers, style: TextStyle(color: theme.hintColor)));
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.builder(
@@ -374,7 +380,8 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Widget _buildFeedbackTab(ThemeData theme) {
-    if (_feedback.isEmpty) return Center(child: Text('Chưa có phản hồi', style: TextStyle(color: theme.hintColor)));
+    final l = AppLocalizations.of(context);
+    if (_feedback.isEmpty) return Center(child: Text(l.adminNoFeedback, style: TextStyle(color: theme.hintColor)));
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.builder(
@@ -423,14 +430,15 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Future<void> _confirmDelete(Map<String, dynamic> user) async {
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Xóa người dùng?'),
-        content: Text('Xóa "${user['name']}" và toàn bộ dữ liệu của họ? Không thể hoàn tác.'),
+        title: Text(l.adminDeleteUserTitle),
+        content: Text(l.adminDeleteUserConfirm(user['name']?.toString() ?? '')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Hủy')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Xóa', style: TextStyle(color: Colors.redAccent))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.commonDelete, style: const TextStyle(color: Colors.redAccent))),
         ],
       ),
     );
@@ -439,7 +447,7 @@ class _AdminScreenState extends State<AdminScreen> {
       if (!mounted) return;
       AppToast.show(
         context,
-        message: success ? 'Đã xóa người dùng' : 'Xóa thất bại',
+        message: success ? l.adminUserDeleted : l.adminDeleteFailed,
         type: success ? AppToastType.success : AppToastType.error,
       );
       if (success) _load();

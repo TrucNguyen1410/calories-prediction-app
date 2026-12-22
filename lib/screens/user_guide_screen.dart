@@ -5,14 +5,16 @@ import '../theme.dart';
 import '../providers/tour_provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'main_screen.dart';
+import '../l10n/app_localizations.dart';
 
 class UserGuideScreen extends ConsumerWidget {
   const UserGuideScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     // Nền tối đồng bộ với Theme Discord của ứng dụng
     final backgroundColor = isDark ? const Color(0xFF1E1F22) : Colors.grey[100];
     final cardColor = isDark ? const Color(0xFF2B2D31) : Colors.white;
@@ -22,7 +24,7 @@ class UserGuideScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
-        title: const Text('Hướng dẫn sử dụng'),
+        title: Text(l.guideTitle),
         foregroundColor: isDark ? Colors.white : Colors.black87,
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -89,15 +91,15 @@ class UserGuideScreen extends ConsumerWidget {
                           // Quay lại màn hình chính
                           Navigator.pop(context);
                         },
-                        child: const Center(
+                        child: Center(
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(LucideIcons.compass, color: Colors.white, size: 22),
-                              SizedBox(width: 8),
+                              const Icon(LucideIcons.compass, color: Colors.white, size: 22),
+                              const SizedBox(width: 8),
                               Text(
-                                'Khám phá nhanh (Interactive Tour)',
-                                style: TextStyle(
+                                l.guideQuickTourButton,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.bold,
@@ -122,12 +124,12 @@ class UserGuideScreen extends ConsumerWidget {
               subtitleColor: subtitleColor,
               icon: LucideIcons.sparkles,
               iconColor: Colors.purpleAccent,
-              title: '1. Trợ lý Sức khỏe AI',
-              description: 'Trò chuyện, phân tích & ghi chép bằng AI',
+              title: l.guideCard1Title,
+              description: l.guideCard1Desc,
               steps: [
-                'Trò chuyện trực tiếp: Nhấn bong bóng Robot tròn ở góc màn hình để hỏi đáp về sức khỏe, dinh dưỡng, tập luyện.',
-                'Ghi buổi tập bằng lời: Gõ "Tôi vừa chạy bộ 30 phút", AI tự tính calo đã đốt và cho nút "Lưu" vào nhật ký.',
-                'Lưu nhật ký: Bấm "Lưu" trên bong bóng của AI để đồng bộ calo vào biểu đồ thống kê.',
+                l.guideCard1Step1,
+                l.guideCard1Step2,
+                l.guideCard1Step3,
               ],
             ),
             const SizedBox(height: 16),
@@ -139,12 +141,12 @@ class UserGuideScreen extends ConsumerWidget {
               subtitleColor: subtitleColor,
               icon: LucideIcons.utensilsCrossed,
               iconColor: Colors.greenAccent,
-              title: '2. Dinh dưỡng: Phân tích & Thực đơn AI',
-              description: 'Đếm calo món ăn và lập thực đơn 7 ngày',
+              title: l.guideCard2Title,
+              description: l.guideCard2Desc,
               steps: [
-                'Phân tích món ăn: Ở thẻ "Nhật ký dinh dưỡng AI", nhập tên món hoặc tải ẢNH món ăn lên, AI sẽ ước tính calo và các chất (đạm, tinh bột, béo).',
-                'Tạo thực đơn 7 ngày: Vào tab Thực đơn, bấm "Tạo thực đơn AI" và mô tả nhu cầu (ví dụ: "Ăn chay giảm cân 1800kcal").',
-                'Chỉnh sửa món: Nhấn biểu tượng cây bút ở mỗi món để thay thế; AI cảnh báo nếu vượt calo mục tiêu.',
+                l.guideCard2Step1,
+                l.guideCard2Step2,
+                l.guideCard2Step3,
               ],
             ),
             const SizedBox(height: 16),
@@ -156,12 +158,12 @@ class UserGuideScreen extends ConsumerWidget {
               subtitleColor: subtitleColor,
               icon: LucideIcons.flame,
               iconColor: Colors.orangeAccent,
-              title: '3. Mục tiêu Calo cá nhân (TDEE) & BMI',
-              description: 'Mục tiêu calo tính riêng cho bạn',
+              title: l.guideCard3Title,
+              description: l.guideCard3Desc,
               steps: [
-                'Đặt mục tiêu: Vào Cá nhân → "Mục tiêu & Mức vận động" chọn Giảm/Giữ/Tăng cân và mức vận động.',
-                'Mục tiêu calo tự động: Hệ thống tính lượng calo nạp mỗi ngày (TDEE) dựa trên cân nặng, chiều cao, tuổi, giới tính và mục tiêu — thay cho con số cố định.',
-                'BMI chuẩn Châu Á: Chỉ số BMI phân loại theo mốc Việt Nam (Thiếu cân → Béo phì độ II), hiển thị trực quan trên thẻ ở Trang chủ.',
+                l.guideCard3Step1,
+                l.guideCard3Step2,
+                l.guideCard3Step3,
               ],
             ),
             const SizedBox(height: 16),
@@ -173,11 +175,11 @@ class UserGuideScreen extends ConsumerWidget {
               subtitleColor: subtitleColor,
               icon: LucideIcons.heartPulse,
               iconColor: Colors.blueAccent,
-              title: '4. Hồ sơ Sức khỏe & Dự đoán ML',
-              description: 'Theo dõi cân nặng và dự đoán calo tiêu hao',
+              title: l.guideCard4Title,
+              description: l.guideCard4Desc,
               steps: [
-                'Ghi cân nặng: Vào Cá nhân → "Hồ sơ sức khỏe", bấm "Cập nhật cân nặng" để lưu số đo; app vẽ biểu đồ xu hướng cân nặng & BMI thật theo thời gian.',
-                'Dự đoán calo (AI/ML): Vào "Dự đoán calo tiêu hao", chọn bài tập và nhập thời gian — mô hình Học máy sẽ ước tính lượng calo đốt (các chỉ số cơ thể tự điền từ hồ sơ).',
+                l.guideCard4Step1,
+                l.guideCard4Step2,
               ],
             ),
             const SizedBox(height: 16),
@@ -189,12 +191,12 @@ class UserGuideScreen extends ConsumerWidget {
               subtitleColor: subtitleColor,
               icon: LucideIcons.footprints,
               iconColor: Colors.teal,
-              title: '5. Nước uống & Bước chân (Google Fit)',
-              description: 'Theo dõi vận động và nước uống hằng ngày',
+              title: l.guideCard5Title,
+              description: l.guideCard5Desc,
               steps: [
-                'Uống nước: Trên Trang chủ, dùng thẻ "Nước uống" với nút nhanh +250ml / +500ml; mục tiêu nước tính theo cân nặng.',
-                'Đồng bộ Google Fit: Đăng nhập bằng Google (có Google Fit) — app tự động lấy SỐ BƯỚC hằng ngày và hiển thị trên thẻ "Bước chân hôm nay".',
-                'Đồng bộ lại: Nếu phiên Google hết hạn, bấm "ĐĂNG NHẬP LẠI" trên thông báo để kết nối lại.',
+                l.guideCard5Step1,
+                l.guideCard5Step2,
+                l.guideCard5Step3,
               ],
             ),
             const SizedBox(height: 16),
@@ -206,12 +208,12 @@ class UserGuideScreen extends ConsumerWidget {
               subtitleColor: subtitleColor,
               icon: LucideIcons.userCog,
               iconColor: Colors.pinkAccent,
-              title: '6. Tài khoản & Cài đặt',
-              description: 'Quản lý hồ sơ và bảo mật',
+              title: l.guideCard6Title,
+              description: l.guideCard6Desc,
               steps: [
-                'Sửa hồ sơ: Nhấn thẻ tên ở đầu trang Cá nhân để sửa Tên, Giới tính, Chiều cao, Cân nặng, Tuổi cùng lúc.',
-                'Bảo mật: Đổi mật khẩu trong mục "Tài khoản & Bảo mật"; nếu quên mật khẩu, dùng "Quên mật khẩu?" ở màn đăng nhập để nhận mã OTP qua email.',
-                'Giao diện & Dữ liệu: Bật/tắt Chế độ tối; có thể xóa tài khoản vĩnh viễn trong "Vùng nguy hiểm".',
+                l.guideCard6Step1,
+                l.guideCard6Step2,
+                l.guideCard6Step3,
               ],
             ),
           ],

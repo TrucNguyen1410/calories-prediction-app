@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   http: ^1.2.0
   fl_chart: ^0.68.0
@@ -74,6 +76,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Bật sinh code đa ngôn ngữ (gen-l10n) từ các file .arb trong lib/l10n
+  generate: true
 
   assets:
     - assets/images/chatbot_logo.png

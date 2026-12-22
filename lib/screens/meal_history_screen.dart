@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import '../services/api_service.dart';
+import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/animated_icon_button.dart';
@@ -54,7 +55,7 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
       if (mounted) {
         AppToast.show(
           context,
-          message: 'Không tải được lịch sử — máy chủ có thể đang khởi động lại, vui lòng thử lại sau ít phút.',
+          message: AppLocalizations.of(context).mealHistoryLoadError,
           type: AppToastType.error,
         );
       }
@@ -121,15 +122,16 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
   }
 
   Future<void> _deleteMeal(String id) async {
+    final l = AppLocalizations.of(context);
     final ok = await _apiService.deleteMeal(id);
     if (ok) {
       setState(() {
         _allMeals.removeWhere((m) => m['_id'] == id || m['id'] == id);
         _applyFilterAndSearch();
       });
-      AppToast.show(context, message: 'Đã xóa bữa ăn khỏi nhật ký', type: AppToastType.success);
+      AppToast.show(context, message: l.mealHistoryDeleted, type: AppToastType.success);
     } else {
-      AppToast.show(context, message: 'Xóa thất bại', type: AppToastType.error);
+      AppToast.show(context, message: l.mealHistoryDeleteFailed, type: AppToastType.error);
     }
   }
 
@@ -191,6 +193,7 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
   // Health Score hôm nay: tính từ Chất xơ / Đường / Natri các bữa ăn đã ghi hôm
   // nay, theo ngưỡng khuyến nghị của WHO (đường) và FDA (natri, chất xơ).
   Widget _buildHealthScoreCard(bool isDark) {
+    final l = AppLocalizations.of(context);
     final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
     final todayMeals = _allMeals.where((m) => m['date'] == todayStr).toList();
     final hasData = todayMeals.isNotEmpty;
@@ -217,19 +220,19 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
     String status;
     Color statusColor;
     if (!hasData) {
-      status = 'Chưa có dữ liệu hôm nay';
+      status = l.mealHistoryNoDataToday;
       statusColor = Colors.grey;
     } else if (score >= 8) {
-      status = 'Tuyệt vời';
+      status = l.mealHistoryScoreExcellent;
       statusColor = Colors.green;
     } else if (score >= 6) {
-      status = 'Tốt';
+      status = l.mealHistoryScoreGood;
       statusColor = Colors.green;
     } else if (score >= 4) {
-      status = 'Khá';
+      status = l.mealHistoryScoreFair;
       statusColor = Colors.orange;
     } else {
-      status = 'Cần cải thiện';
+      status = l.mealHistoryScoreNeedsImprovement;
       statusColor = Colors.redAccent;
     }
 
@@ -258,7 +261,7 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Health Score hôm nay',
+                    Text(l.mealHistoryHealthScoreToday,
                         style: TextStyle(fontSize: 13, color: isDark ? const Color(0xFF949BA4) : Colors.grey[600], fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
                     Text(status, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87)),
@@ -280,10 +283,10 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          _buildNutrientScoreRow(LucideIcons.wheat, 'Chất xơ', '${totalFiber.toStringAsFixed(0)}g', fiberOk, isDark),
-          _buildNutrientScoreRow(LucideIcons.circleDot, 'Net Carbs', '${netCarbs.toStringAsFixed(0)}g', true, isDark),
-          _buildNutrientScoreRow(LucideIcons.candy, 'Đường', '${totalSugar.toStringAsFixed(0)}g', sugarOk, isDark),
-          _buildNutrientScoreRow(LucideIcons.droplet, 'Natri', '${totalSodium.toStringAsFixed(0)}mg', sodiumOk, isDark),
+          _buildNutrientScoreRow(LucideIcons.wheat, l.mealHistoryFiber, '${totalFiber.toStringAsFixed(0)}g', fiberOk, isDark),
+          _buildNutrientScoreRow(LucideIcons.circleDot, l.mealHistoryNetCarbs, '${netCarbs.toStringAsFixed(0)}g', true, isDark),
+          _buildNutrientScoreRow(LucideIcons.candy, l.mealHistorySugar, '${totalSugar.toStringAsFixed(0)}g', sugarOk, isDark),
+          _buildNutrientScoreRow(LucideIcons.droplet, l.mealHistorySodium, '${totalSodium.toStringAsFixed(0)}mg', sodiumOk, isDark),
         ],
       ),
     );
@@ -309,12 +312,13 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF1E1F22) : const Color(0xFFF8F9FA),
       appBar: AppBar(
         title: Text(
-          'Lịch sử Nhật ký Calo',
+          l.mealHistoryTitle,
           style: TextStyle(fontWeight: FontWeight.bold, color: isDark ? const Color(0xFFF2F3F5) : Colors.black, fontSize: 18),
         ),
         backgroundColor: isDark ? const Color(0xFF2B2D31) : Colors.white,
@@ -348,7 +352,7 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
                             _applyFilterAndSearch();
                           },
                           decoration: InputDecoration(
-                            hintText: 'Tìm kiếm món ăn...',
+                            hintText: l.mealHistorySearchHint,
                             hintStyle: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey, fontSize: 13),
                             prefixIcon: Icon(LucideIcons.search, color: isDark ? const Color(0xFF949BA4) : Colors.grey, size: 20),
                             border: InputBorder.none,
@@ -363,7 +367,7 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
                       icon: LucideIcons.filter,
                       color: _filterDate != null ? AppTheme.primary : (isDark ? const Color(0xFF949BA4) : Colors.grey[600]),
                       onPressed: _pickDate,
-                      tooltip: 'Lọc theo ngày',
+                      tooltip: l.mealHistoryFilterByDate,
                     ),
                   ],
                 ),
@@ -384,7 +388,7 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
                             Icon(LucideIcons.calendar, size: 12, color: AppTheme.primary),
                             const SizedBox(width: 6),
                             Text(
-                              'Ngày: ${DateFormat('dd/MM/yyyy').format(_filterDate!)}',
+                              l.mealHistoryDateLabel(DateFormat('dd/MM/yyyy').format(_filterDate!)),
                               style: TextStyle(color: AppTheme.primary, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(width: 6),
@@ -416,9 +420,9 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
                             Icon(LucideIcons.utensilsCrossed, size: 64, color: Colors.grey[400]),
                             const SizedBox(height: 16),
                             Text(
-                              _allMeals.isEmpty 
-                                  ? 'Nhật ký của bạn đang trống!' 
-                                  : 'Không tìm thấy kết quả phù hợp',
+                              _allMeals.isEmpty
+                                  ? l.mealHistoryEmpty
+                                  : l.mealHistoryNoResults,
                               style: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[600], fontSize: 14),
                             ),
                           ],
@@ -431,7 +435,7 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
                           itemCount: _filteredMeals.length,
                           itemBuilder: (context, index) {
                             final m = _filteredMeals[index];
-                            final name = m['name'] ?? 'Bữa ăn';
+                            final name = m['name'] ?? l.mealHistoryMealFallback;
                             final cal = (m['calories'] as num?)?.toDouble() ?? 0.0;
                             final type = m['mealType'] ?? 'AI Log';
                             final imageUrl = m['imageUrl'];
@@ -529,16 +533,16 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
                                                 context: context,
                                                 builder: (c) => AlertDialog(
                                                   backgroundColor: isDark ? const Color(0xFF1E1F22) : Colors.white,
-                                                  title: const Text('Xác nhận'),
-                                                  content: const Text('Bạn có chắc muốn xóa bữa ăn này khỏi nhật ký?'),
+                                                  title: Text(l.commonConfirm),
+                                                  content: Text(l.mealHistoryDeleteConfirm),
                                                   actions: [
                                                     TextButton(
                                                       onPressed: () => Navigator.pop(c, false),
-                                                      child: const Text('Hủy'),
+                                                      child: Text(l.commonCancel),
                                                     ),
                                                     TextButton(
                                                       onPressed: () => Navigator.pop(c, true),
-                                                      child: const Text('Xóa', style: TextStyle(color: Colors.red)),
+                                                      child: Text(l.commonDelete, style: const TextStyle(color: Colors.red)),
                                                     ),
                                                   ],
                                                 ),

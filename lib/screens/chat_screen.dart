@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/animated_icon_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../l10n/app_localizations.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -44,6 +45,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final chatState = ref.watch(chatProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -57,26 +59,26 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         leading: Builder(
           builder: (context) => AnimatedIconButton(
             icon: LucideIcons.menu,
-            tooltip: 'Lịch sử trò chuyện',
+            tooltip: l.chatHistoryTooltip,
             onPressed: () {
               Scaffold.of(context).openDrawer();
             },
           ),
         ),
-        title: const Text('Trợ lý Sức khỏe AI'),
+        title: Text(l.chatTitle),
         backgroundColor: Colors.blueAccent,
         foregroundColor: Colors.white,
         actions: [
           AnimatedIconButton(
             icon: LucideIcons.messageSquarePlus,
-            tooltip: 'Cuộc trò chuyện mới',
+            tooltip: l.chatNewChat,
             onPressed: () {
               ref.read(chatProvider.notifier).startNewChat();
             },
           ),
           AnimatedIconButton(
             icon: LucideIcons.trash2,
-            tooltip: 'Xóa lịch sử chat hiện tại',
+            tooltip: l.chatClearTooltip,
             onPressed: () => ref.read(chatProvider.notifier).clearChat(),
           )
         ],
@@ -135,6 +137,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   // Giao diện chào mừng khi chưa có tin nhắn
   Widget _buildWelcomeScreen() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
@@ -156,7 +159,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Chào mừng bạn đến với Trợ lý Sức khỏe AI!',
+              l.chatWelcomeTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -166,7 +169,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Hãy hỏi tôi bất kỳ câu hỏi nào về sức khỏe, dinh dưỡng hoặc gõ bài tập luyện của bạn (Ví dụ: "Tôi chạy bộ 30 phút") để lưu vào nhật ký nhé.',
+              l.chatWelcomeDesc,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -181,6 +184,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   // Sidebar danh sách lịch sử hội thoại (Drawer)
   Widget _buildChatHistorySidebar(ChatState chatState) {
+    final l = AppLocalizations.of(context);
     return Container(
       color: const Color(0xFF1E1E2E), // Giao diện tối sang trọng
       child: SafeArea(
@@ -195,9 +199,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   Navigator.of(context).pop(); // Đóng Drawer
                 },
                 icon: const Icon(LucideIcons.plus, color: Colors.white),
-                label: const Text(
-                  'Cuộc trò chuyện mới',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                label: Text(
+                  l.chatNewChat,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blueAccent,
@@ -213,13 +217,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             const Divider(color: Colors.white24, height: 1),
             
             // Tiêu đề phần lịch sử
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'LỊCH SỬ TRÒ CHUYỆN',
-                  style: TextStyle(
+                  l.chatHistoryHeader,
+                  style: const TextStyle(
                     color: Colors.white30,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -234,10 +238,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: chatState.isSessionsLoading
                   ? const Center(child: CircularProgressIndicator(color: Colors.blueAccent))
                   : chatState.sessions.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Chưa có cuộc trò chuyện nào',
-                            style: TextStyle(color: Colors.white38, fontSize: 13),
+                            l.chatNoSessions,
+                            style: const TextStyle(color: Colors.white38, fontSize: 13),
                           ),
                         )
                       : ListView.builder(
@@ -246,7 +250,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           itemBuilder: (context, index) {
                             final session = chatState.sessions[index];
                             final sessionId = session['_id'] ?? '';
-                            final title = session['sessionTitle'] ?? 'Cuộc trò chuyện mới';
+                            final title = session['sessionTitle'] ?? l.chatNewChat;
                             final isActive = sessionId == chatState.activeSessionId;
                             
                             return Padding(
@@ -287,15 +291,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                       showDialog(
                                         context: context,
                                         builder: (context) => AlertDialog(
-                                          title: const Text('Xóa cuộc trò chuyện'),
-                                          content: const Text('Bạn có chắc chắn muốn xóa cuộc trò chuyện này không?'),
+                                          title: Text(l.chatDeleteTitle),
+                                          content: Text(l.chatDeleteConfirm),
                                           actions: [
                                             TextButton(
-                                              child: const Text('Hủy'),
+                                              child: Text(l.commonCancel),
                                               onPressed: () => Navigator.of(context).pop(),
                                             ),
                                             TextButton(
-                                              child: const Text('Xóa', style: TextStyle(color: Colors.red)),
+                                              child: Text(l.commonDelete, style: const TextStyle(color: Colors.red)),
                                               onPressed: () {
                                                 ref.read(chatProvider.notifier).deleteSession(sessionId);
                                                 Navigator.of(context).pop();
@@ -381,6 +385,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   // Nút hành động Lưu Kcal đã đốt
   Widget _buildWorkoutActionWidget(ChatMessage message) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final actionData = message.actionData;
     if (actionData == null) return const SizedBox.shrink();
@@ -404,14 +409,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 color: Colors.green.withOpacity(isDark ? 0.12 : 0.07),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(LucideIcons.checkCircle2, color: Colors.green, size: 16),
-                  SizedBox(width: 6),
+                  const Icon(LucideIcons.checkCircle2, color: Colors.green, size: 16),
+                  const SizedBox(width: 6),
                   Text(
-                    'Đã lưu vào nhật ký',
-                    style: TextStyle(
+                    l.chatSavedToDiary,
+                    style: const TextStyle(
                       color: Colors.green,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -452,7 +457,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     Navigator.of(context).pop();
                     AppToast.show(
                       context,
-                      message: 'Đã lưu thành công $caloriesBurned kcal!',
+                      message: l.chatSaveSuccess(caloriesBurned),
                       type: AppToastType.success,
                     );
                   }
@@ -462,7 +467,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     Navigator.of(context).pop();
                     AppToast.show(
                       context,
-                      message: 'Lỗi: $e',
+                      message: l.chatSaveError(e),
                       type: AppToastType.error,
                     );
                   }
@@ -474,7 +479,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   const Icon(LucideIcons.flame, size: 16, color: Colors.white),
                   const SizedBox(width: 6),
                   Text(
-                    'Lưu ${caloriesBurned.toStringAsFixed(0)} kcal đã đốt',
+                    l.chatSaveCaloriesButton(caloriesBurned.toStringAsFixed(0)),
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                 ],
@@ -485,6 +490,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   // Hiệu ứng AI đang trả lời: Waving Three Dots cực kỳ cao cấp
   Widget _buildTypingIndicator() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Align(
       alignment: Alignment.centerLeft,
@@ -509,7 +515,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             const ThreeDotsIndicator(),
             const SizedBox(width: 12),
             Text(
-              'Trợ lý đang phân tích...',
+              l.chatAnalyzing,
               style: TextStyle(
                 color: isDark ? const Color(0xFFB5BAC1) : Colors.black54,
                 fontSize: 13,
@@ -524,6 +530,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   // Khu vực nhập liệu
   Widget _buildInputArea() {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -532,7 +539,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         controller: _controller,
         style: TextStyle(color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
         decoration: InputDecoration(
-          hintText: 'Hỏi về sức khỏe, calo hoặc nhập bài tập (Ví dụ: "chạy bộ 30 phút")...',
+          hintText: l.chatInputHint,
           hintStyle: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey, fontSize: 13),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(28),

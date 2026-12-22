@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import '../providers/health_provider.dart';
 import '../services/accel_stream.dart';
@@ -98,6 +99,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
   }
 
   Future<void> _stopAndSave() async {
+    final l = AppLocalizations.of(context);
     _sub?.cancel();
     _ticker?.cancel();
     setState(() => _isRunning = false);
@@ -106,7 +108,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
     final minutes = _elapsed.inSeconds / 60.0;
 
     if (steps <= 0) {
-      AppToast.show(context, message: 'Chưa ghi nhận được bước nào, hãy đi bộ rồi thử lại.', type: AppToastType.warning);
+      AppToast.show(context, message: l.walkNoSteps, type: AppToastType.warning);
       return;
     }
 
@@ -115,7 +117,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
     setState(() => _isSaving = true);
     try {
       await _apiService.logWorkout(
-        activityName: 'Đi bộ ($steps bước, đếm qua cảm biến)',
+        activityName: l.walkActivityName(steps),
         duration: minutes,
         caloriesBurned: calories,
       );
@@ -124,13 +126,13 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
         Navigator.pop(context);
         AppToast.show(
           context,
-          message: 'Đã lưu buổi đi bộ: $steps bước, ${calories.toStringAsFixed(0)} kcal!',
+          message: l.walkSavedResult(steps, calories.toStringAsFixed(0)),
           type: AppToastType.success,
         );
       }
     } catch (e) {
       if (mounted) {
-        AppToast.show(context, message: 'Lỗi khi lưu: $e', type: AppToastType.error);
+        AppToast.show(context, message: l.walkSaveError(e), type: AppToastType.error);
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -145,6 +147,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final healthState = ref.watch(healthProvider);
     final distanceKm = _distanceKm(healthState);
@@ -161,7 +164,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
               const Icon(LucideIcons.footprints, color: AppTheme.primary, size: 22),
               const SizedBox(width: 10),
               Text(
-                'Bắt đầu đi bộ',
+                l.walkTitle,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black87),
               ),
               const Spacer(),
@@ -173,7 +176,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Chỉ đếm được khi màn hình này đang mở (không chạy nền). Hãy giữ điện thoại bên người trong lúc đi.',
+            l.walkSubtitle,
             style: TextStyle(fontSize: 12, color: isDark ? Colors.white54 : Colors.black54, height: 1.4),
           ),
           const SizedBox(height: 20),
@@ -182,9 +185,9 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
               margin: const EdgeInsets.only(bottom: 20),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: Colors.red.withOpacity(0.1), borderRadius: BorderRadius.circular(14)),
-              child: const Text(
-                'Trình duyệt từ chối quyền đọc cảm biến chuyển động. Trên iPhone: vào Cài đặt > Safari > bật "Chuyển động & Định hướng", rồi thử lại.',
-                style: TextStyle(fontSize: 12.5, color: Colors.redAccent, height: 1.4),
+              child: Text(
+                l.walkPermissionDenied,
+                style: const TextStyle(fontSize: 12.5, color: Colors.redAccent, height: 1.4),
               ),
             ),
           Center(
@@ -194,16 +197,16 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
                   '${_stepCounter.steps}',
                   style: const TextStyle(fontSize: 56, fontWeight: FontWeight.bold, color: AppTheme.primary),
                 ),
-                Text('bước', style: TextStyle(fontSize: 14, color: isDark ? Colors.white54 : Colors.black54)),
+                Text(l.walkStepsUnit, style: TextStyle(fontSize: 14, color: isDark ? Colors.white54 : Colors.black54)),
               ],
             ),
           ),
           const SizedBox(height: 20),
           Row(
             children: [
-              Expanded(child: _statTile('Thời gian', _formatDuration(_elapsed), isDark)),
-              Expanded(child: _statTile('Quãng đường', '${distanceKm.toStringAsFixed(2)} km', isDark)),
-              Expanded(child: _statTile('Calo', '${liveCalories.toStringAsFixed(0)} kcal', isDark)),
+              Expanded(child: _statTile(l.walkTime, _formatDuration(_elapsed), isDark)),
+              Expanded(child: _statTile(l.walkDistance, '${distanceKm.toStringAsFixed(2)} km', isDark)),
+              Expanded(child: _statTile(l.walkCalories, '${liveCalories.toStringAsFixed(0)} kcal', isDark)),
             ],
           ),
           const SizedBox(height: 24),
@@ -211,7 +214,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
             width: double.infinity,
             height: 52,
             child: !_isRunning
-                ? WalkStartButton(label: 'Bắt đầu', onPermissionResult: _onPermissionResult)
+                ? WalkStartButton(label: l.walkStart, onPermissionResult: _onPermissionResult)
                 : PurpleGradientButton(
                     onPressed: _isSaving ? null : _stopAndSave,
                     child: _isSaving
@@ -220,7 +223,7 @@ class _WalkTrackerSheetState extends ConsumerState<_WalkTrackerSheet> {
                             height: 22,
                             child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                           )
-                        : const Text('Kết thúc & Lưu', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                        : Text(l.walkFinishSave, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
                   ),
           ),
           const SizedBox(height: 12),

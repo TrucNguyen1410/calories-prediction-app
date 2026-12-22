@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/health_provider.dart';
 import '../services/api_service.dart';
 import 'meal_history_screen.dart';
@@ -35,6 +36,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     final healthState = ref.watch(healthProvider);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final l = AppLocalizations.of(context);
 
     if (healthState.isLoading && healthState.userData == null) {
       return const Scaffold(
@@ -44,7 +46,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Thống kê', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l.statsTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: false,
         elevation: 0,
       ),
@@ -63,7 +65,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               const SizedBox(height: 20),
 
               // 1. Apple Health Bento-style Card cho Calo 7 ngày
-              _buildSectionTitle('Dinh dưỡng tuần này'),
+              _buildSectionTitle(l.statsNutritionThisWeek),
               const SizedBox(height: 10),
               Container(
                 decoration: _buildCardDecoration(theme),
@@ -78,7 +80,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Calo nạp vào hàng ngày',
+                              l.statsDailyIntake,
                               style: TextStyle(
                                 fontSize: 13,
                                 color: isDark ? const Color(0xFF949BA4) : Colors.grey[600],
@@ -87,7 +89,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${healthState.averageIntake.toStringAsFixed(0)} kcal/ngày (TB)',
+                              l.statsKcalPerDayAvg(healthState.averageIntake.toStringAsFixed(0)),
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -122,7 +124,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               const SizedBox(height: 28),
 
               // 2. Line Chart cho Cân nặng / BMI xu hướng
-              _buildSectionTitle('Chỉ số cơ thể'),
+              _buildSectionTitle(l.statsBodyMetrics),
               const SizedBox(height: 10),
               Container(
                 decoration: _buildCardDecoration(theme),
@@ -134,7 +136,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          _showWeightTrend ? 'Xu hướng Cân nặng' : 'Xu hướng chỉ số BMI',
+                          _showWeightTrend ? l.statsWeightTrend : l.statsBmiTrend,
                           style: TextStyle(
                             fontSize: 14,
                             color: isDark ? const Color(0xFF949BA4) : Colors.grey[600],
@@ -155,7 +157,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  'Cân nặng',
+                                  l.statsWeight,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
@@ -205,15 +207,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               const SizedBox(height: 28),
 
               // 3. Apple Health Highlights (Thông số text)
-              _buildSectionTitle('Điểm nổi bật'),
+              _buildSectionTitle(l.statsHighlights),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: _buildHighlightCard(
-                      title: 'TB Nạp Tuần Này',
+                      title: l.statsAvgIntakeThisWeek,
                       value: '${healthState.averageIntake.toStringAsFixed(0)} kcal',
-                      subtitle: 'Trung bình hàng ngày',
+                      subtitle: l.statsDailyAverage,
                       icon: LucideIcons.utensilsCrossed,
                       iconColor: Colors.orangeAccent,
                       isDark: isDark,
@@ -223,13 +225,13 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildHighlightCard(
-                      title: 'Đốt Nhiều Nhất',
-                      value: healthState.maxBurnedDayName.contains('(')
-                          ? healthState.maxBurnedDayName.split(' (')[0]
-                          : healthState.maxBurnedDayName,
-                      subtitle: healthState.maxBurnedDayName.contains('(')
-                          ? healthState.maxBurnedDayName.substring(healthState.maxBurnedDayName.indexOf('(') + 1, healthState.maxBurnedDayName.indexOf(')'))
-                          : 'Chưa có',
+                      title: l.statsMostBurned,
+                      value: healthState.maxBurnedDay == null
+                          ? l.statsNoData
+                          : _weekdayName(l, healthState.maxBurnedDay!.weekdayIndex),
+                      subtitle: healthState.maxBurnedDay == null
+                          ? ''
+                          : '${healthState.maxBurnedDay!.kcal.toStringAsFixed(0)} kcal',
                       icon: LucideIcons.flame,
                       iconColor: Colors.redAccent,
                       isDark: isDark,
@@ -261,6 +263,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }
 
   Widget _buildWeeklyInsightButton(bool isDark) {
+    final l = AppLocalizations.of(context);
     return InkWell(
       onTap: _loadingInsight ? null : _showWeeklyInsight,
       borderRadius: BorderRadius.circular(16),
@@ -279,15 +282,15 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           children: [
             const Icon(LucideIcons.sparkles, color: Colors.white, size: 24),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Phân tích tuần bằng AI',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
-                  SizedBox(height: 2),
-                  Text('Nhận xét & lời khuyên cá nhân từ dữ liệu 7 ngày',
-                      style: TextStyle(color: Colors.white70, fontSize: 11)),
+                  Text(l.statsWeeklyAiTitle,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(l.statsWeeklyAiSubtitle,
+                      style: const TextStyle(color: Colors.white70, fontSize: 11)),
                 ],
               ),
             ),
@@ -301,6 +304,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }
 
   Future<void> _showWeeklyInsight() async {
+    final l = AppLocalizations.of(context);
     setState(() => _loadingInsight = true);
     final result = await _apiService.getWeeklyInsight();
     if (!mounted) return;
@@ -309,7 +313,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     if (result['success'] != true) {
       AppToast.show(
         context,
-        message: result['message'] ?? 'Không thể phân tích',
+        message: result['message'] ?? l.statsCannotAnalyze,
         type: AppToastType.error,
       );
       return;
@@ -357,7 +361,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(data['title']?.toString() ?? 'Phân tích tuần',
+                  child: Text(data['title']?.toString() ?? l.statsWeeklyAnalysis,
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, letterSpacing: -0.3, color: isDark ? Colors.white : Colors.black87)),
                 ),
               ],
@@ -379,7 +383,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text('$score', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: scoreColor)),
-                    Text('/ 100 điểm', style: TextStyle(fontSize: 10.5, color: isDark ? const Color(0xFF949BA4) : Colors.grey[600])),
+                    Text(l.statsOutOf100, style: TextStyle(fontSize: 10.5, color: isDark ? const Color(0xFF949BA4) : Colors.grey[600])),
                   ],
                 ),
               ),
@@ -401,7 +405,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               const SizedBox(height: 18),
               _insightSection(
                 icon: LucideIcons.chartColumn,
-                title: 'Điểm nổi bật',
+                title: l.statsHighlights,
                 items: highlights,
                 color: Colors.blueAccent,
                 isDark: isDark,
@@ -411,7 +415,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               const SizedBox(height: 14),
               _insightSection(
                 icon: LucideIcons.lightbulb,
-                title: 'Lời khuyên tuần tới',
+                title: l.statsNextWeekAdvice,
                 items: advice,
                 color: Colors.green,
                 isDark: isDark,
@@ -494,6 +498,25 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         ),
       ],
     );
+  }
+
+  String _weekdayName(AppLocalizations l, int index) {
+    switch (index) {
+      case 0:
+        return l.homeWeekdayMonday;
+      case 1:
+        return l.homeWeekdayTuesday;
+      case 2:
+        return l.homeWeekdayWednesday;
+      case 3:
+        return l.homeWeekdayThursday;
+      case 4:
+        return l.homeWeekdayFriday;
+      case 5:
+        return l.homeWeekdaySaturday;
+      default:
+        return l.homeWeekdaySunday;
+    }
   }
 
   Widget _buildHighlightCard({
@@ -649,6 +672,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
   // "Goal Progress": % tiến độ từ cân nặng khởi điểm → hiện tại → mục tiêu.
   Widget _buildGoalProgressSummary(HealthState state, bool isDark) {
+    final l = AppLocalizations.of(context);
     final progress = state.weightGoalProgressPercent;
     final goal = state.goalWeightKg;
 
@@ -659,7 +683,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              'Đặt cân nặng mục tiêu trong Hồ sơ → Mục tiêu & Mức vận động để xem % tiến độ.',
+              l.statsSetGoalWeightHint,
               style: TextStyle(fontSize: 11.5, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontWeight: FontWeight.w500),
             ),
           ),
@@ -670,16 +694,16 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     String status;
     Color color;
     if (progress >= 80) {
-      status = 'Xuất sắc';
+      status = l.statsStatusExcellent;
       color = Colors.green;
     } else if (progress >= 50) {
-      status = 'Tốt';
+      status = l.statsStatusGood;
       color = Colors.green;
     } else if (progress >= 20) {
-      status = 'Khá';
+      status = l.statsStatusFair;
       color = Colors.orange;
     } else {
-      status = 'Mới bắt đầu';
+      status = l.statsStatusStarting;
       color = isDark ? const Color(0xFF949BA4) : Colors.grey[500]!;
     }
 
@@ -691,7 +715,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         const SizedBox(width: 8),
         Text(status, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
         const Spacer(),
-        Text('Mục tiêu: ${goal.toStringAsFixed(0)}kg', style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontWeight: FontWeight.w500)),
+        Text(l.statsGoalKg(goal.toStringAsFixed(0)), style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF949BA4) : Colors.grey[500], fontWeight: FontWeight.w500)),
       ],
     );
   }

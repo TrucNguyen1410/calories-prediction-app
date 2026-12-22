@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../l10n/app_localizations.dart';
 import '../providers/chat_provider.dart';
 import '../providers/chatbot_provider.dart';
 import '../models/chat_message.dart';
@@ -210,13 +211,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   // "pill" bo tròn sau icon đang chọn theo đúng mẫu ảnh, màu vẫn theo tông
   // chính của app (AppTheme.primary) thay vì xanh dương như ảnh mẫu.
   Widget _buildBottomNav(bool isDark) {
+    final l = AppLocalizations.of(context);
     final currentIndex = ref.watch(mainTabProvider);
     final tourKeys = ref.read(tourKeysProvider);
     final items = <(IconData, String, Key?)>[
-      (LucideIcons.house, "Trang chủ", null),
-      (LucideIcons.utensilsCrossed, "Thực đơn", tourKeys.menuTabKey),
-      (LucideIcons.chartColumn, "Thống kê", tourKeys.statsTabKey),
-      (LucideIcons.user, "Cá nhân", tourKeys.profileTabKey),
+      (LucideIcons.house, l.mainNavHome, null),
+      (LucideIcons.utensilsCrossed, l.mainNavMenu, tourKeys.menuTabKey),
+      (LucideIcons.chartColumn, l.mainNavStats, tourKeys.statsTabKey),
+      (LucideIcons.user, l.mainNavProfile, tourKeys.profileTabKey),
     ];
 
     return Padding(
@@ -363,9 +365,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         children: [
           const Icon(LucideIcons.sparkles, color: Colors.orangeAccent, size: 20),
           const SizedBox(width: 8),
-          const Text(
-            'Trợ lý Sức khỏe AI',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          Text(
+            AppLocalizations.of(context).chatTitle,
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const Spacer(),
           AnimatedIconButton(
@@ -373,7 +375,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
             color: Colors.white70,
             size: 20,
             onPressed: () => ref.read(chatProvider.notifier).clearChat(),
-            tooltip: 'Xóa hội thoại',
+            tooltip: AppLocalizations.of(context).mainClearChatTooltip,
           ),
           AnimatedIconButton(
             icon: LucideIcons.x,
@@ -458,14 +460,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.green.withOpacity(0.3)),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(LucideIcons.checkCircle2, color: Colors.green, size: 16),
-                  SizedBox(width: 6),
+                  const Icon(LucideIcons.checkCircle2, color: Colors.green, size: 16),
+                  const SizedBox(width: 6),
                   Text(
-                    'Đã lưu vào nhật ký',
-                    style: TextStyle(
+                    AppLocalizations.of(context).chatSavedToDiary,
+                    style: const TextStyle(
                       color: Colors.green,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -499,7 +501,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                     Navigator.of(context).pop();
                     AppToast.show(
                       context,
-                      message: 'Đã lưu thành công $caloriesBurned kcal!',
+                      message: AppLocalizations.of(context).chatSaveSuccess(caloriesBurned),
                       type: AppToastType.success,
                     );
                   }
@@ -508,14 +510,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                     Navigator.of(context).pop();
                     AppToast.show(
                       context,
-                      message: 'Lỗi: $e',
+                      message: AppLocalizations.of(context).chatSaveError(e),
                       type: AppToastType.error,
                     );
                   }
                 }
               },
               icon: const Icon(LucideIcons.flame, size: 16, color: Colors.white),
-              label: Text('Lưu ${caloriesBurned.toStringAsFixed(0)} kcal đã đốt'),
+              label: Text(AppLocalizations.of(context).chatSaveCaloriesButton(caloriesBurned.toStringAsFixed(0))),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.orangeAccent,
                 foregroundColor: Colors.white,
@@ -530,13 +532,14 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   Widget _buildWelcomeMessage() {
+    final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     final suggestions = [
-      'Tôi nên ăn gì để giảm cân?',
-      'Gợi ý bài tập cho người mới',
-      'Tôi vừa chạy bộ 30 phút',
+      l.mainSuggestion1,
+      l.mainSuggestion2,
+      l.mainSuggestion3,
     ];
 
     return ListView(
@@ -558,16 +561,16 @@ class _MainScreenState extends ConsumerState<MainScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
-                  children: const [
-                    Icon(LucideIcons.sparkles, color: Colors.orangeAccent, size: 18),
-                    SizedBox(width: 6),
-                    Text('Trợ lý Sức khỏe AI',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.primary)),
+                  children: [
+                    const Icon(LucideIcons.sparkles, color: Colors.orangeAccent, size: 18),
+                    const SizedBox(width: 6),
+                    Text(l.chatTitle,
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppTheme.primary)),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Xin chào 👋 Mình là Trợ lý Sức khỏe AI của bạn!\n\nMình có thể tư vấn dinh dưỡng, gợi ý bài tập, hoặc ghi lại buổi tập giúp bạn (ví dụ: "Tôi vừa chạy bộ 30 phút"). Bạn cần mình giúp gì hôm nay?',
+                  l.mainWelcomeBody,
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.4,
@@ -581,7 +584,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 6),
-          child: Text('Gợi ý nhanh:',
+          child: Text(l.mainQuickSuggestions,
               style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFF949BA4) : Colors.grey[600])),
         ),
         Wrap(
@@ -617,7 +620,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           children: [
             const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2)),
             const SizedBox(width: 8),
-            Text('Trợ lý đang trả lời...', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+            Text(AppLocalizations.of(context).mainAssistantReplying, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
           ],
         ),
       ),
@@ -638,7 +641,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         controller: _chatController,
         style: TextStyle(fontSize: 14, color: isDark ? const Color(0xFFF2F3F5) : Colors.black87),
         decoration: InputDecoration(
-          hintText: 'Hỏi AI...',
+          hintText: AppLocalizations.of(context).mainChatHint,
           hintStyle: TextStyle(color: isDark ? const Color(0xFF949BA4) : Colors.grey[500]),
           filled: true,
           fillColor: isDark ? const Color(0xFF1E1F22) : Colors.grey[100],

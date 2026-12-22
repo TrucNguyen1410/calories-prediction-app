@@ -92,8 +92,10 @@ class HealthState {
     return progress.clamp(0, 100).toDouble();
   }
 
-  String get maxBurnedDayName {
-    if (weeklyBurned.isEmpty) return "Chưa có";
+  /// Ngày đốt nhiều calo nhất trong tuần. Trả về null nếu chưa có dữ liệu.
+  /// weekdayIndex: 0 = Thứ Hai ... 6 = Chủ Nhật (để UI tự dịch theo ngôn ngữ).
+  ({int weekdayIndex, double kcal})? get maxBurnedDay {
+    if (weeklyBurned.isEmpty) return null;
     double maxVal = -1.0;
     int maxIndex = -1;
     for (int i = 0; i < weeklyBurned.length; i++) {
@@ -102,12 +104,11 @@ class HealthState {
         maxIndex = i;
       }
     }
-    if (maxVal <= 0) return "Chưa có";
-    
+    if (maxVal <= 0) return null;
+
     final today = DateTime.now();
     final date = today.subtract(Duration(days: 6 - maxIndex));
-    final days = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy', 'Chủ nhật'];
-    return "${days[date.weekday - 1]} (${maxVal.toStringAsFixed(0)} kcal)";
+    return (weekdayIndex: date.weekday - 1, kcal: maxVal);
   }
 
   HealthState copyWith({
