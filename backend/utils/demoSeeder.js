@@ -17,7 +17,12 @@ export const DEMO_PASSWORD = "demo1234";
 // 9 dù chạy seed trước ngày đó (tránh các ngày "trống" chưa tới lúc chạy).
 const HISTORY_START = new Date(new Date().getFullYear(), 6, 1); // 01/07
 const _sept30ThisYear = new Date(new Date().getFullYear(), 8, 30); // 30/09
-const RANGE_END = new Date() > _sept30ThisYear ? new Date() : _sept30ThisYear;
+// Mốc cuối: mặc định là hôm nay (hoặc 30/09 nếu chạy sớm hơn). Có thể ép tới
+// một ngày cụ thể bằng biến môi trường SEED_RANGE_END (vd "2026-12-23") để seed
+// dữ liệu liền mạch tới hết ngày đó, kể cả khi chạy trước ngày đó.
+const RANGE_END = process.env.SEED_RANGE_END
+    ? new Date(`${process.env.SEED_RANGE_END}T23:59:59`)
+    : (new Date() > _sept30ThisYear ? new Date() : _sept30ThisYear);
 
 const pad = (n) => String(n).padStart(2, "0");
 const dateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
