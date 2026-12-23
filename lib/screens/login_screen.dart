@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Màn hình ĐĂNG NHẬP (email + Google)
+// ============================================================
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -39,6 +43,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ],
   );
 
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Đăng nhập bằng Google (+ xin quyền Google Fit)
+  // ============================================================
   Future<void> _handleGoogleSignIn() async {
     try {
       setState(() => _isLoading = true);
@@ -277,6 +284,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   // --- Luồng quên mật khẩu bằng OTP email ---
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Quên mật khẩu (gửi OTP)
+  // ============================================================
   Future<void> _showForgotPasswordDialog() async {
     final emailController = TextEditingController(text: _emailController.text.trim());
     final otpController = TextEditingController();
@@ -372,6 +382,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Đăng nhập bằng email/mật khẩu
+  // ============================================================
   Future<void> _login() async {
     setState(() => _isLoading = true);
     final response = await ref.read(authProvider.notifier).login(

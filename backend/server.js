@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Điểm vào backend — khởi tạo Express, kết nối MongoDB Atlas, gắn các route API
+// ============================================================
+
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -22,7 +26,7 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// ====== Kết nối MongoDB (Đã sửa lỗi db_user) ======
+// ====== Kết nối MongoDB ======
 const mongoURI = process.env.MONGODB_URI;
 
 mongoose

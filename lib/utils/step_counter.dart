@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Thuật toán đếm bước chân (peak detection trên gia tốc)
+// ============================================================
+
 import 'dart:math' as math;
 
 /// Bộ đếm bước chân đơn giản theo kiểu "peak detection" trên độ lớn vector
@@ -33,6 +37,9 @@ class StepCounter {
   int get sampleCount => _sampleCount;
   double? get lastMagnitude => _lastMagnitude;
 
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Nạp 1 mẫu gia tốc, phát hiện đỉnh → đếm 1 bước
+  // ============================================================
   void addSample(double x, double y, double z) {
     final magnitude = math.sqrt(x * x + y * y + z * z);
     _sampleCount++;
@@ -61,6 +68,9 @@ class StepCounter {
     _baseline = _baseline! * (1 - emaAlpha) + magnitude * emaAlpha;
   }
 
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Đặt lại bộ đếm
+  // ============================================================
   void reset() {
     _steps = 0;
     _baseline = null;

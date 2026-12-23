@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Màn hình CHAT VỚI AI
+// ============================================================
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/chat_provider.dart';

@@ -1,8 +1,15 @@
+// ============================================================
+// 📄 FILE: Middleware xác thực JWT
+// ============================================================
+
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 // Middleware xác thực JWT dùng chung cho toàn hệ thống.
 // Gắn req.userId để controller lấy đúng người dùng thay vì tin vào body do client gửi.
+// ============================================================
+// 🔹 CHỨC NĂNG: Kiểm tra JWT, gắn req.userId cho request
+// ============================================================
 export const verifyToken = (req, res, next) => {
     const token = req.headers.authorization?.split(" ")[1];
     if (!token) {
@@ -18,6 +25,9 @@ export const verifyToken = (req, res, next) => {
 };
 
 // Chỉ cho phép tài khoản quản trị (role='admin') đi tiếp. Dùng SAU verifyToken.
+// ============================================================
+// 🔹 CHỨC NĂNG: Kiểm tra quyền admin
+// ============================================================
 export const isAdmin = async (req, res, next) => {
     try {
         const user = await User.findById(req.userId).select("role");

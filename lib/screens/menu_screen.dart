@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Màn hình THỰC ĐƠN & GHI BỮA ĂN
+// ============================================================
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -201,6 +205,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     );
   }
 
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Câu miễn trừ an toàn thực đơn (disclaimer)
+  // ============================================================
   Widget _buildDisclaimer() {
     final l = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -376,6 +383,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
   // Chỉ tính là "đã ăn" các bữa hôm nay đã có trong nhật ký thật (Meal),
   // không dựa vào Thực đơn AI — vì đó chỉ là gợi ý, chưa chắc đã ăn.
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Tạo lại thực đơn cho các bữa còn lại
+  // ============================================================
   Future<void> _regenerateRemainingMeals(HealthState healthState) async {
     final l = AppLocalizations.of(context);
     if (_isRegeneratingMeals) return;
@@ -1366,6 +1376,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   }
 
   // --- OVERLAY POPUP CHATBOT 'TẠO THỰC ĐƠN AI' (CONTEXT-AWARE DIALOG FLOW) ---
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Mở hộp thoại tạo thực đơn 7 ngày bằng AI
+  // ============================================================
   void _showAIChatbotDialog(HealthState healthState) {
     final l = AppLocalizations.of(context);
     double bmi = 0.0;

@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Route XÁC THỰC & NGƯỜI DÙNG — JWT + bcrypt, Google Fit sync, hồ sơ
+// ============================================================
+
 import express from 'express';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
@@ -79,6 +83,9 @@ async function sendOTPEmail(toEmail, name, otp) {
 }
 
 // API: Đăng ký
+// ============================================================
+// 🔹 CHỨC NĂNG: Đăng ký tài khoản (mã hoá mật khẩu bằng bcrypt)
+// ============================================================
 router.post('/register', authLimiter, validateRegister, async (req, res) => {
     // (Code đăng ký của bạn. Hãy đảm bảo nó khớp)
     const { name, email, password, gender, birthdate } = req.body; 
@@ -133,6 +140,9 @@ router.post('/register', authLimiter, validateRegister, async (req, res) => {
 });
 
 // API: Đăng nhập (Cập nhật để trả về thêm dữ liệu)
+// ============================================================
+// 🔹 CHỨC NĂNG: Đăng nhập (so khớp bcrypt + phát hành JWT)
+// ============================================================
 router.post('/login', authLimiter, validateLogin, async (req, res) => {
     const { email, password } = req.body;
     try {
@@ -188,6 +198,9 @@ router.post('/login', authLimiter, validateLogin, async (req, res) => {
 
 // --- API MỚI: CẬP NHẬT CHIỀU CAO/CÂN NẶNG ---
 // PUT /api/auth/profile/:id (Giả sử bạn gắn route này trong server.js)
+// ============================================================
+// 🔹 CHỨC NĂNG: Cập nhật hồ sơ người dùng
+// ============================================================
 router.put('/profile/:id', async (req, res) => {
     const { name, height, weight, gender, age, goal, activityLevel, onboarded, goalWeight, avatarUrl } = req.body;
 
@@ -260,6 +273,9 @@ router.put('/profile/:id', async (req, res) => {
 
 // API: Đổi mật khẩu
 // POST /api/auth/change-password
+// ============================================================
+// 🔹 CHỨC NĂNG: Đổi mật khẩu
+// ============================================================
 router.post('/change-password', async (req, res) => {
     const { userId, oldPassword, newPassword } = req.body;
     console.log('change-password request body:', req.body);
@@ -287,13 +303,22 @@ router.post('/change-password', async (req, res) => {
 });
 
 // --- API MỚI: ĐỒNG BỘ GOOGLE FIT ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Đồng bộ Google Fit (lấy số bước)
+// ============================================================
 router.post('/google-sync', syncGoogleFit);
 
 // --- API DỰ PHÒNG: ĐỒNG BỘ HEALTH CONNECT / HEALTHKIT (khi Google Fit ngừng hoạt động) ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Đồng bộ Health Connect (fallback)
+// ============================================================
 router.post('/health-connect-sync', syncHealthConnect);
 
 // --- API: QUÊN MẬT KHẨU (gửi OTP qua email) ---
 // POST /api/auth/forgot-password  { email }
+// ============================================================
+// 🔹 CHỨC NĂNG: Quên mật khẩu — gửi OTP
+// ============================================================
 router.post('/forgot-password', otpLimiter, async (req, res) => {
     const { email } = req.body;
     try {
@@ -318,6 +343,9 @@ router.post('/forgot-password', otpLimiter, async (req, res) => {
 
 // --- API: ĐẶT LẠI MẬT KHẨU bằng OTP ---
 // POST /api/auth/reset-password  { email, otp, newPassword }
+// ============================================================
+// 🔹 CHỨC NĂNG: Đặt lại mật khẩu bằng OTP
+// ============================================================
 router.post('/reset-password', otpLimiter, async (req, res) => {
     const { email, otp, newPassword } = req.body;
     if (!email || !otp || !newPassword) {
@@ -351,6 +379,9 @@ router.post('/reset-password', otpLimiter, async (req, res) => {
 
 // --- API: XÓA TÀI KHOẢN (và toàn bộ dữ liệu liên quan) ---
 // DELETE /api/auth/account  (yêu cầu JWT)
+// ============================================================
+// 🔹 CHỨC NĂNG: Xoá tài khoản
+// ============================================================
 router.delete('/account', verifyToken, async (req, res) => {
     try {
         const userId = req.userId;

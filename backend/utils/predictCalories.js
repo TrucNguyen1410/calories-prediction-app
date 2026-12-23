@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Cầu nối Node → Python (model ML dự đoán calo)
+// ============================================================
+
 import { spawn } from "child_process";
 
 // Gọi model học máy (Gradient Boosting, đã huấn luyện trên gym_members_exercise
@@ -8,6 +12,9 @@ import { spawn } from "child_process";
 // 1 màn hình riêng ít người dùng.
 // Trả về null nếu tiến trình Python lỗi — caller tự quyết định fallback (vd
 // công thức MET, hoặc số LLM tự ước lượng).
+// ============================================================
+// 🔹 CHỨC NĂNG: Gọi Python chạy model, trả về calo tiêu hao dự đoán
+// ============================================================
 export function predictCaloriesML({ weight, height, age, duration, heartRate, activityType = "Khác" }) {
     return new Promise((resolve) => {
         const py = spawn("python", [

@@ -1,3 +1,7 @@
+# ============================================================
+# 📄 FILE: Mô hình Machine Learning — dự đoán calo tiêu hao
+# ============================================================
+
 import sys, json, os
 
 # Đường dẫn tới mô hình đã huấn luyện
@@ -7,6 +11,9 @@ CSV_PATH = os.path.join(BASE_DIR, "gym_members_exercise_tracking_cleaned.csv")
 FEATURES = ["Age", "Weight (kg)", "Height (m)", "Session_Duration (hours)", "Avg_BPM"]
 
 
+# ============================================================
+# 🔹 CHỨC NĂNG: Tự huấn luyện lại & lưu model nếu lệch phiên bản scikit-learn
+# ============================================================
 def _retrain_and_save():
     """
     File model.pkl được lưu (pickle) bằng một phiên bản scikit-learn cụ thể;
@@ -49,6 +56,9 @@ def _retrain_and_save():
     return best_model
 
 
+# ============================================================
+# 🔹 CHỨC NĂNG: Công thức MET dự phòng khi model hỏng
+# ============================================================
 def met_fallback(weight, duration, activity_type):
     """Ước lượng calo bằng công thức MET khi không dùng được mô hình ML."""
     met_values = {
@@ -74,6 +84,9 @@ def met_fallback(weight, duration, activity_type):
 MIN_TRAINED_DURATION_MINUTES = 30
 
 
+# ============================================================
+# 🔹 CHỨC NĂNG: Dự đoán từ model.pkl đã huấn luyện
+# ============================================================
 def _predict_from_model(weight, height, age, duration, heart_rate, activity_type):
     """
     Dự đoán calo bằng mô hình ML (Gradient Boosting Regressor huấn luyện trên bộ
@@ -110,6 +123,9 @@ def _predict_from_model(weight, height, age, duration, heart_rate, activity_type
         return None, None
 
 
+# ============================================================
+# 🔹 CHỨC NĂNG: Điều phối dự đoán (xử lý mốc <30 phút, co giãn tuyến tính)
+# ============================================================
 def predict_calories(weight, height, age, duration, heart_rate, activity_type):
     """
     Dự đoán calo tiêu hao.

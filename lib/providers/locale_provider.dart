@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Quản lý ngôn ngữ VI/EN (lưu lựa chọn người dùng)
+// ============================================================
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';

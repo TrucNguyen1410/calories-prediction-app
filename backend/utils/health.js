@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Hàm tính toán sức khoẻ (BMI, BMR, TDEE, mục tiêu calo)
+// ============================================================
+
 // Các hàm tính toán sức khỏe dùng chung cho toàn hệ thống.
 // Tách riêng & thuần (pure function) để dễ kiểm thử đơn vị (unit test).
 
@@ -7,6 +11,9 @@
  * @param {number} heightCm chiều cao (cm)
  * @returns {number|null} BMI làm tròn 1 chữ số, hoặc null nếu dữ liệu không hợp lệ
  */
+// ============================================================
+// 🔹 CHỨC NĂNG: Tính BMI
+// ============================================================
 export function computeBMI(weightKg, heightCm) {
     if (!weightKg || !heightCm || weightKg <= 0 || heightCm <= 0) return null;
     const hM = heightCm / 100;
@@ -18,6 +25,9 @@ export function computeBMI(weightKg, heightCm) {
  * @param {number} bmi
  * @returns {string}
  */
+// ============================================================
+// 🔹 CHỨC NĂNG: Phân loại BMI theo chuẩn châu Á (WHO)
+// ============================================================
 export function classifyBMIAsian(bmi) {
     if (bmi == null || Number.isNaN(bmi)) return "Không xác định";
     if (bmi < 18.5) return "Thiếu cân";
@@ -35,6 +45,9 @@ export function classifyBMIAsian(bmi) {
  * @param {string} gender "Nam" | "Nữ" | ...
  * @returns {number|null} BMR (kcal/ngày) làm tròn
  */
+// ============================================================
+// 🔹 CHỨC NĂNG: Tính BMR (Mifflin-St Jeor)
+// ============================================================
 export function computeBMR(weightKg, heightCm, age, gender) {
     if (!weightKg || !heightCm || !age) return null;
     const base = 10 * weightKg + 6.25 * heightCm - 5 * age;
@@ -48,6 +61,9 @@ export function computeBMR(weightKg, heightCm, age, gender) {
  * @param {number} activityFactor hệ số vận động (mặc định 1.375 - vận động nhẹ)
  * @returns {number|null}
  */
+// ============================================================
+// 🔹 CHỨC NĂNG: Tính TDEE (tổng tiêu hao mỗi ngày)
+// ============================================================
 export function computeTDEE(bmr, activityFactor = 1.375) {
     if (!bmr) return null;
     return Math.round(bmr * activityFactor);
@@ -66,6 +82,9 @@ export const ACTIVITY_FACTORS = {
  * Tính mục tiêu calo nạp hằng ngày cá nhân hóa từ hồ sơ + mục tiêu.
  * @returns {number|null} mục tiêu kcal/ngày (đã điều chỉnh theo mục tiêu, clamp tối thiểu 1200)
  */
+// ============================================================
+// 🔹 CHỨC NĂNG: Tính mục tiêu calo/ngày theo mục tiêu giảm/giữ/tăng
+// ============================================================
 export function computeDailyCalorieTarget({ weightKg, heightCm, age, gender, goal = "maintain", activityLevel = "light" }) {
     const bmr = computeBMR(weightKg, heightCm, age, gender);
     if (!bmr) return null;

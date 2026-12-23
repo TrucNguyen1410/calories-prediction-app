@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Màn hình DỰ ĐOÁN CALO (ML)
+// ============================================================
+
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../models/workout.dart';
@@ -53,6 +57,9 @@ class _PredictScreenState extends State<PredictScreen> {
   }
 
   // Tự động điền cân nặng/chiều cao/tuổi từ hồ sơ người dùng để đỡ phải nhập tay
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Lấy sẵn chỉ số cơ thể từ hồ sơ
+  // ============================================================
   Future<void> _prefillFromProfile() async {
     final user = await _apiService.getUserData();
     if (user == null || !mounted) return;
@@ -69,6 +76,9 @@ class _PredictScreenState extends State<PredictScreen> {
     });
   }
 
+  // ============================================================
+  // 🔹 CHỨC NĂNG: Gọi API dự đoán calo (model ML)
+  // ============================================================
   Future<void> _predictCalories() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);

@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Route DỰ ĐOÁN & GHI NHẬN CALO
+// ============================================================
+
 import express from "express";
 import CalorieRecord from "../models/CalorieRecord.js";
 import { verifyToken } from "../middleware/authMiddleware.js";
@@ -9,6 +13,9 @@ const router = express.Router();
 // ===========================
 // 🔹 API: DỰ ĐOÁN CALO
 // ===========================
+// ============================================================
+// 🔹 CHỨC NĂNG: Dự đoán calo tiêu hao bằng Machine Learning
+// ============================================================
 router.post("/predict", verifyToken, validatePredictInput, async (req, res) => {
   try {
     const { activityType, weight, height, age, duration, heartRate } = req.body;
@@ -66,6 +73,9 @@ router.post("/predict", verifyToken, validatePredictInput, async (req, res) => {
 // ===========================
 // 🔹 API: LỊCH SỬ TẬP LUYỆN
 // ===========================
+// ============================================================
+// 🔹 CHỨC NĂNG: Lấy lịch sử buổi tập / calo
+// ============================================================
 router.get("/history", verifyToken, async (req, res) => {
   try {
     const history = await CalorieRecord.find({ userId: req.userId }).sort({ date: -1 });
@@ -79,6 +89,9 @@ router.get("/history", verifyToken, async (req, res) => {
 // ===========================
 // 🔹 API: LƯU TRỰC TIẾP HOẠT ĐỘNG (Từ Chatbot AI)
 // ===========================
+// ============================================================
+// 🔹 CHỨC NĂNG: Thêm một buổi tập / bản ghi calo
+// ============================================================
 router.post("/add", verifyToken, async (req, res) => {
   try {
     const { activityName, duration, caloriesBurned } = req.body;

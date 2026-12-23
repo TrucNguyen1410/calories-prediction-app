@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Controller AI — Chat, Phân tích ảnh món ăn, Lên thực đơn (Groq)
+// ============================================================
+
 import Groq from "groq-sdk";
 import ChatMessage from "../models/ChatMessage.js";
 import ChatSession from "../models/ChatSession.js";
@@ -65,6 +69,9 @@ function extractJsonContent(raw) {
 }
 
 // --- 1. CHAT VỚI AI (Hỗ trợ Đa phiên Chat Sessions) ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Chat với AI (Groq) — kèm 10 tin gần nhất làm ngữ cảnh, lưu phiên
+// ============================================================
 export const chatWithAI = async (req, res) => {
     try {
         // Ưu tiên userId từ token (an toàn hơn tin vào body do client gửi)
@@ -246,6 +253,9 @@ Nhiệm vụ đặc biệt:
 };
 
 // --- LẤY DANH SÁCH PHIÊN CHAT CỦA USER ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Lấy danh sách phiên chat
+// ============================================================
 export const getUserSessions = async (req, res) => {
     try {
         const userId = req.userId || req.query.userId;
@@ -263,6 +273,9 @@ export const getUserSessions = async (req, res) => {
 };
 
 // --- LẤY CHI TIẾT PHIÊN CHAT (LỊCH SỬ TIN NHẮN) ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Lấy chi tiết một phiên chat
+// ============================================================
 export const getSessionDetail = async (req, res) => {
     try {
         const { sessionId } = req.params;
@@ -285,6 +298,9 @@ export const getSessionDetail = async (req, res) => {
 };
 
 // --- TẠO MỚI PHIÊN CHAT TRỐNG ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Tạo phiên chat mới
+// ============================================================
 export const createNewSession = async (req, res) => {
     try {
         const userId = req.userId || req.body.userId;
@@ -304,6 +320,9 @@ export const createNewSession = async (req, res) => {
 };
 
 // --- XÓA PHIÊN CHAT ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Xoá một phiên chat
+// ============================================================
 export const deleteSession = async (req, res) => {
     try {
         const { sessionId } = req.params;
@@ -320,6 +339,9 @@ export const deleteSession = async (req, res) => {
 };
 
 // --- 2. TẠO THỰC ĐƠN & BÀI TẬP ---
+// ============================================================
+// 🔹 CHỨC NĂNG: LÊN THỰC ĐƠN 7 NGÀY bằng AI (dựa trên BMI, tuổi, giới tính...)
+// ============================================================
 export const generateHealthPlan = async (req, res) => {
     try {
         const userId = req.userId || req.body.userId;
@@ -429,6 +451,9 @@ export const generateHealthPlan = async (req, res) => {
 };
 
 // --- 2b. TẠO LẠI CÁC BỮA CÒN LẠI TRONG NGÀY (sau khi người dùng ăn khác dự kiến) ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Tạo lại thực đơn cho các bữa còn lại trong ngày
+// ============================================================
 export const regenerateRemainingMeals = async (req, res) => {
     try {
         const userId = req.userId || req.body.userId;
@@ -484,6 +509,9 @@ export const regenerateRemainingMeals = async (req, res) => {
 };
 
 // --- 3. THUẬT TOÁN AHP ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Tính cường độ bài tập bằng phương pháp AHP
+// ============================================================
 export const getWorkoutIntensityAHP = async (req, res) => {
     try {
         const userId = req.userId || req.body.userId;
@@ -505,6 +533,9 @@ export const getWorkoutIntensityAHP = async (req, res) => {
 };
 
 // --- 4. PHÂN TÍCH DINH DƯỠNG TỪ TEXT/IMAGE ---
+// ============================================================
+// 🔹 CHỨC NĂNG: PHÂN TÍCH MÓN ĂN TỪ ẢNH — Groq Vision, trả về tên món + dinh dưỡng
+// ============================================================
 export const analyzeFood = async (req, res) => {
     try {
         const { text, remainingCalories, todayIntake, targetCalories } = req.body;
@@ -647,6 +678,9 @@ export const analyzeFood = async (req, res) => {
 };
 
 // --- 5. PHÂN TÍCH TUẦN BẰNG AI ---
+// ============================================================
+// 🔹 CHỨC NĂNG: Nhận xét dinh dưỡng theo tuần bằng AI
+// ============================================================
 export const getWeeklyInsight = async (req, res) => {
     try {
         const userId = req.userId || req.body.userId;

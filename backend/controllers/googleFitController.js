@@ -1,3 +1,7 @@
+// ============================================================
+// 📄 FILE: Controller ĐỒNG BỘ GOOGLE FIT / HEALTH CONNECT
+// ============================================================
+
 import { google } from 'googleapis';
 import User from '../models/User.js';
 import CalorieRecord from '../models/CalorieRecord.js';
@@ -25,6 +29,9 @@ async function upsertTodaySyncRecord({ userId, steps, caloriesBurned, activityTy
 }
 
 
+// ============================================================
+// 🔹 CHỨC NĂNG: Đồng bộ Google Fit — OAuth2, lấy số bước trong ngày
+// ============================================================
 export const syncGoogleFit = async (req, res) => {
     try {
         const { userId, accessToken, refreshToken } = req.body;
@@ -150,6 +157,9 @@ export const syncGoogleFit = async (req, res) => {
 // Đồng bộ dữ liệu từ Health Connect (Android) / HealthKit (iOS) qua package `health` phía Flutter.
 // Khác với Google Fit, dữ liệu được ĐỌC SẴN trên thiết bị rồi app tự đẩy số liệu lên đây —
 // không cần OAuth token, dùng làm nguồn dự phòng khi Google Fit API ngưng hoạt động.
+// ============================================================
+// 🔹 CHỨC NĂNG: Đồng bộ Health Connect (nguồn dự phòng)
+// ============================================================
 export const syncHealthConnect = async (req, res) => {
     try {
         const { userId, steps, caloriesBurned } = req.body;
