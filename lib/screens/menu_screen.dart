@@ -112,14 +112,14 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 12),
+                _buildDisclaimer(),
                 const SizedBox(height: 24),
                 _buildSegmentedControl(),
                 const SizedBox(height: 20),
                 _activeSegment == 0
                   ? _buildDailyListSection(healthState)
                   : _buildWeeklyListSection(healthState),
-                const SizedBox(height: 20),
-                _buildDisclaimer(),
               ],
             ),
           ),
