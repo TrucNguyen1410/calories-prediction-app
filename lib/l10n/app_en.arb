@@ -804,6 +804,7 @@
     }
   },
   "healthPlanDefaultAdvice": "Based on your body metrics, the AI has designed an optimal plan.",
+  "healthPlanDisclaimer": "This AI-suggested menu is for reference only and does not replace advice from a doctor or nutritionist. Please adjust it to your personal health condition.",
   "healthPlanDayLabel": "Day {day}",
   "@healthPlanDayLabel": {
     "placeholders": {

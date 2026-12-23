@@ -506,6 +506,7 @@
   "healthPlanTabWorkout": "Lịch tập luyện",
   "healthPlanAdvice": "Lời khuyên: {status}",
   "healthPlanDefaultAdvice": "Dựa trên chỉ số cơ thể của bạn, AI đã thiết kế một kế hoạch tối ưu.",
+  "healthPlanDisclaimer": "Thực đơn do AI gợi ý chỉ mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng. Hãy điều chỉnh theo tình trạng sức khỏe cá nhân.",
   "healthPlanDayLabel": "Ngày {day}",
   "healthPlanViewDetail": "Xem thực đơn chi tiết",
   "healthPlanBreakfast": "Sáng",

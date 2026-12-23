@@ -2837,6 +2837,12 @@ abstract class AppLocalizations {
   /// **'Based on your body metrics, the AI has designed an optimal plan.'**
   String get healthPlanDefaultAdvice;
 
+  /// No description provided for @healthPlanDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'This AI-suggested menu is for reference only and does not replace advice from a doctor or nutritionist. Please adjust it to your personal health condition.'**
+  String get healthPlanDisclaimer;
+
   /// No description provided for @healthPlanDayLabel.
   ///
   /// In en, this message translates to:

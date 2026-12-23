@@ -1517,6 +1517,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Based on your body metrics, the AI has designed an optimal plan.';
 
   @override
+  String get healthPlanDisclaimer =>
+      'This AI-suggested menu is for reference only and does not replace advice from a doctor or nutritionist. Please adjust it to your personal health condition.';
+
+  @override
   String healthPlanDayLabel(Object day) {
     return 'Day $day';
   }

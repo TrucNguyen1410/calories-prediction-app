@@ -1518,6 +1518,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Dựa trên chỉ số cơ thể của bạn, AI đã thiết kế một kế hoạch tối ưu.';
 
   @override
+  String get healthPlanDisclaimer =>
+      'Thực đơn do AI gợi ý chỉ mang tính tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng. Hãy điều chỉnh theo tình trạng sức khỏe cá nhân.';
+
+  @override
   String healthPlanDayLabel(Object day) {
     return 'Ngày $day';
   }
