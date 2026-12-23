@@ -115,9 +115,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 const SizedBox(height: 24),
                 _buildSegmentedControl(),
                 const SizedBox(height: 20),
-                _activeSegment == 0 
+                _activeSegment == 0
                   ? _buildDailyListSection(healthState)
                   : _buildWeeklyListSection(healthState),
+                const SizedBox(height: 20),
+                _buildDisclaimer(),
               ],
             ),
           ),
@@ -192,6 +194,37 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDisclaimer() {
+    final l = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.amber.withOpacity(isDark ? 0.12 : 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.amber.withOpacity(0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline, size: 18, color: Colors.amber[800]),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l.healthPlanDisclaimer,
+              style: TextStyle(
+                color: isDark ? const Color(0xFFB5BAC1) : Colors.grey[700],
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+                height: 1.35,
+              ),
             ),
           ),
         ],
